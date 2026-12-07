@@ -39,6 +39,10 @@ jobs:
         run: python tools/version.py check
 
       - uses: actions/configure-pages@v5
+        with:
+          # Aktifkan Pages otomatis bila belum pernah dinyalakan di repo ini,
+          # supaya clone baru tidak gagal di langkah ini.
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
