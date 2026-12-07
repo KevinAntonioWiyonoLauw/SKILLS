@@ -269,6 +269,10 @@ def main(argv=None) -> int:
     ap.add_argument("--print", dest="print_only", action="store_true",
                     help="cetak cuplikan, jangan menyentuh berkas")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-menu", action="store_true",
+                    help="jangan tampilkan menu walau sudah terpasang")
+    ap.add_argument("--repair", action="store_true",
+                    help="periksa dan perbaiki setelah pemasangan")
     args = ap.parse_args(argv)
 
     if args.source and args.url:
@@ -323,6 +327,29 @@ def main(argv=None) -> int:
         print("\n(dry-run: tidak ada berkas ditulis)")
         return 0
 
+    # Sudah terpasang: tampilkan status + menu, bukan sekadar keluar.
+    if action == "sudah terpasang" and not args.no_menu:
+        import _menu
+
+        def remove_fn(src: str) -> bool:
+            try:
+                cur = read_config(config_path) if config_path.exists() else {}
+            except CommentedConfig:
+                print("! config berkomentar; cabut manual.", file=sys.stderr)
+                return False
+            cur, act = remove_entry(cur, src)
+            if act != "dicabut":
+                return False
+            config_path.write_text(
+                json.dumps(cur, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8")
+            md = _manifest.load(_manifest.path_for(config_path))
+            _manifest.forget(md, src)
+            _manifest.save(_manifest.path_for(config_path), md)
+            return True
+
+        return _menu.run(config_path, source, remove_fn)
+
     wrote = False
     if action not in ("sudah terpasang", "entri tidak ditemukan",
                       "tidak ada entri skills"):
@@ -356,6 +383,16 @@ def main(argv=None) -> int:
     print(f"catatan  : {mpath} ({action_m})")
 
     if not wrote and not args.remove:
+        if args.repair:
+            import verify
+            print()
+            res = verify.verify_source(source)
+            print(verify.render(res).replace("\n", "\n"))
+            if not res["ok"]:
+                rep = verify.repair_source(source)
+                print("perbaikan:")
+                for a in rep.get("actions", []):
+                    print(f"  - {a}")
         return 0
 
     print()

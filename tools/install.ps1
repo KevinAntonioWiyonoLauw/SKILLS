@@ -33,6 +33,27 @@ param(
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 
+# Delegasi ke install.py bila Python tersedia: menu, deteksi pembaruan, dan
+# perbaikan hanya ada di sana. Skrip ini tetap berdiri sendiri tanpa Python.
+if ($env:SKILLS_NO_DELEGATE -ne '1' -and $PSCommandPath) {
+    $py = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+    $sibling = Join-Path (Split-Path -Parent $PSCommandPath) 'install.py'
+    if ($py -and (Test-Path $sibling)) {
+        $env:SKILLS_NO_DELEGATE = '1'
+        $fwd = @()
+        if ($Url)     { $fwd += @('--url', $Url) }
+        if ($Source)  { $fwd += @('--source', $Source) }
+        if ($Config)  { $fwd += @('--config', $Config) }
+        if ($Project) { $fwd += '--project' }
+        if ($Remove)  { $fwd += '--remove' }
+        if ($Print)   { $fwd += '--print' }
+        if ($DryRun)  { $fwd += '--dry-run' }
+        & $py.Source $sibling @fwd
+        exit $LASTEXITCODE
+    }
+}
+
 # ---------------------------------------------------------------- keluaran
 
 function Write-Step($label, $value) {

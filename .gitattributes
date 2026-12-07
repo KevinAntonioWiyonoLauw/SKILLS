@@ -1,0 +1,11 @@
+# Seragamkan akhir baris supaya hash isi skill stabil lintas platform.
+# Tanpa ini, Windows (CRLF) dan Linux (LF) menghasilkan hash berbeda untuk
+# berkas yang sama, dan pengguna melihat "isi berubah" palsu.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.zip binary
+*.docx binary
+*.pdf binary

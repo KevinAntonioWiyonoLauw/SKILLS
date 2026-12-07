@@ -278,6 +278,214 @@ class TestUpdate(unittest.TestCase):
             self.assertIn("build_index", msg)
 
 
+class TestVerify(unittest.TestCase):
+    def setUp(self):
+        import verify
+        self.v = verify
+
+    def test_hash_normalises_line_endings(self):
+        import build_index
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "s"
+            d.mkdir()
+            (d / "a.txt").write_bytes(b"satu\ndua\n")
+            f = [d / "a.txt"]
+            h_lf = build_index.content_hash(d, f)
+            (d / "a.txt").write_bytes(b"satu\r\ndua\r\n")
+            h_crlf = build_index.content_hash(d, f)
+            self.assertEqual(h_lf, h_crlf,
+                             "CRLF dan LF harus menghasilkan hash sama")
+
+    def test_verify_repo_source_ok(self):
+        res = self.v.verify_source(str(ROOT / "skills"))
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["kind"], "local")
+
+    def test_verify_detects_modified_file(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "skills"
+            shutil.copytree(ROOT / "skills", src)
+            target = src / "review-naskah" / "SKILL.md"
+            target.write_text(target.read_text(encoding="utf-8")
+                              + "\neditan liar\n", encoding="utf-8")
+            res = self.v.verify_source(str(src))
+            self.assertFalse(res["ok"])
+            skills = {s["skill"]: s for s in res["skills"]}
+            self.assertFalse(skills["review-naskah"]["ok"])
+
+    def test_verify_detects_missing_file(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "skills"
+            shutil.copytree(ROOT / "skills", src)
+            (src / "nulis-id" / "references" / "id"
+             / "eyd-checklist.md").unlink()
+            res = self.v.verify_source(str(src))
+            self.assertFalse(res["ok"])
+
+    def test_repair_rebuilds_index(self):
+        import shutil, json
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "skills"
+            shutil.copytree(ROOT / "skills", src)
+            target = src / "review-naskah" / "SKILL.md"
+            target.write_text(target.read_text(encoding="utf-8")
+                              + "\neditan\n", encoding="utf-8")
+            self.assertFalse(self.v.verify_source(str(src))["ok"])
+            rep = self.v.repair_source(str(src))
+            self.assertTrue(rep["ok"], rep)
+            # setelah repair, index mencerminkan disk
+            self.assertTrue(self.v.verify_source(str(src))["ok"])
+
+    def test_repair_missing_folder(self):
+        with tempfile.TemporaryDirectory() as td:
+            rep = self.v.repair_source(str(Path(td) / "nope"))
+            self.assertFalse(rep["ok"])
+
+    def test_verify_missing_source(self):
+        with tempfile.TemporaryDirectory() as td:
+            res = self.v.verify_source(str(Path(td) / "nope"))
+            self.assertFalse(res["ok"])
+
+
+class TestMenu(unittest.TestCase):
+    def setUp(self):
+        import _menu
+        self.m = _menu
+
+    def test_status_table_uses_index(self):
+        rows, note = self.m.status_table(str(ROOT / "skills"), {})
+        self.assertTrue(rows)
+        self.assertTrue(all(r["status"] == "baru" for r in rows))
+
+    def test_render_status_marks_updates(self):
+        rows = [{"skill": "a", "recorded": "1.0.0+x",
+                 "available": "1.1.0+y", "status": "versi 1.0.0 -> 1.1.0",
+                 "changed": True}]
+        out = self.m.render_status("src", rows, "")
+        self.assertIn("punya pembaruan", out)
+
+    def test_render_status_all_current(self):
+        rows = [{"skill": "a", "recorded": "1.0.0+x",
+                 "available": "1.0.0+x", "status": "terkini",
+                 "changed": False}]
+        out = self.m.render_status("src", rows, "")
+        self.assertIn("mutakhir", out)
+
+    def test_render_status_unreadable_catalog(self):
+        out = self.m.render_status("src", [], "katalog tidak terbaca")
+        self.assertIn("tidak terbaca", out)
+
+    def test_non_interactive_prints_commands(self):
+        import io, contextlib
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "opencode.json"
+            cfg.write_text("{}", encoding="utf-8")
+            buf = io.StringIO()
+            with mock.patch.object(self.m, "interactive", return_value=False), \
+                 contextlib.redirect_stdout(buf):
+                code = self.m.run(cfg, str(ROOT / "skills"), lambda s: True)
+            self.assertEqual(code, 0)
+            out = buf.getvalue()
+            self.assertIn("perintah lanjutan", out)
+            self.assertIn("verify.py", out)
+
+    def test_menu_update_option(self):
+        import io, contextlib
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "opencode.json"
+            cfg.write_text("{}", encoding="utf-8")
+            buf = io.StringIO()
+            # pilih 5 (batal) langsung
+            with mock.patch.object(self.m, "interactive", return_value=True), \
+                 mock.patch("builtins.input", return_value="5"), \
+                 contextlib.redirect_stdout(buf):
+                code = self.m.run(cfg, str(ROOT / "skills"), lambda s: True)
+            self.assertEqual(code, 0)
+            self.assertIn("batal", buf.getvalue())
+
+    def test_menu_remove_calls_callback(self):
+        import io, contextlib
+        from unittest import mock
+        calls = []
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "opencode.json"
+            cfg.write_text("{}", encoding="utf-8")
+            answers = iter(["4", "y"])
+            buf = io.StringIO()
+            with mock.patch.object(self.m, "interactive", return_value=True), \
+                 mock.patch("builtins.input", lambda *a: next(answers)), \
+                 contextlib.redirect_stdout(buf):
+                code = self.m.run(cfg, str(ROOT / "skills"),
+                                  lambda s: calls.append(s) or True)
+            self.assertEqual(code, 0)
+            self.assertEqual(calls, [str(ROOT / "skills")])
+            self.assertIn("dicabut", buf.getvalue())
+
+    def test_menu_remove_declined(self):
+        import io, contextlib
+        from unittest import mock
+        calls = []
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "opencode.json"
+            cfg.write_text("{}", encoding="utf-8")
+            answers = iter(["4", "n", "", "5"])
+            with mock.patch.object(self.m, "interactive", return_value=True), \
+                 mock.patch("builtins.input", lambda *a: next(answers)), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                code = self.m.run(cfg, str(ROOT / "skills"),
+                                  lambda s: calls.append(s) or True)
+            self.assertEqual(code, 0)
+            self.assertEqual(calls, [], "callback tidak boleh dipanggil")
+
+    def test_menu_verify_option(self):
+        import io, contextlib
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "opencode.json"
+            cfg.write_text("{}", encoding="utf-8")
+            answers = iter(["2", "", "5"])
+            buf = io.StringIO()
+            with mock.patch.object(self.m, "interactive", return_value=True), \
+                 mock.patch("builtins.input", lambda *a: next(answers)), \
+                 contextlib.redirect_stdout(buf):
+                self.m.run(cfg, str(ROOT / "skills"), lambda s: True)
+            self.assertIn("utuh", buf.getvalue())
+
+    def test_menu_unknown_choice_recovers(self):
+        import io, contextlib
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "opencode.json"
+            cfg.write_text("{}", encoding="utf-8")
+            answers = iter(["99", "", "5"])
+            buf = io.StringIO()
+            with mock.patch.object(self.m, "interactive", return_value=True), \
+                 mock.patch("builtins.input", lambda *a: next(answers)), \
+                 contextlib.redirect_stdout(buf):
+                self.m.run(cfg, str(ROOT / "skills"), lambda s: True)
+            self.assertIn("tidak dikenal", buf.getvalue())
+
+    def test_menu_eof_exits_cleanly(self):
+        import io, contextlib
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "opencode.json"
+            cfg.write_text("{}", encoding="utf-8")
+
+            def raise_eof(*a):
+                raise EOFError
+
+            with mock.patch.object(self.m, "interactive", return_value=True), \
+                 mock.patch("builtins.input", raise_eof), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                code = self.m.run(cfg, str(ROOT / "skills"), lambda s: True)
+            self.assertEqual(code, 0)
+
+
 class TestVersionTool(unittest.TestCase):
     def setUp(self):
         import version

@@ -186,18 +186,57 @@ python tools/build_index.py            # selalu setelah bump
 
 ## Perbarui
 
-Saat memasang, installer mencatat versi ke `skills-manifest.json` di
-sebelah `opencode.json`. Dari catatan itu pembaruan bisa dideteksi.
+Tidak ada cron, tidak ada daemon. Jalankan **perintah pemasangan yang sama
+sekali lagi** — installer mendeteksi bahwa skill sudah terpasang, lalu
+menampilkan status dan menu.
+
+```
+$ python tools/install.py
+sumber   : G:/Project/SKILLS/skills
+config   : C:/Users/.../.config/opencode/opencode.json
+tindakan : sudah terpasang
+sumber   : G:/Project/SKILLS/skills
+           repo tertinggal 2 commit
+
+  SKILL          TERPASANG            TERSEDIA             STATUS
+  nulis-id       1.0.0+7fc3aac98829   1.1.0+696f4865f7b7   versi 1.0.0 -> 1.1.0
+  review-naskah  1.0.0+55a1d528a0c7   1.0.0+55a1d528a0c7   terkini
+
+  1 dari 2 skill punya pembaruan.
+
+  Pilih:
+    [1] Perbarui sekarang
+    [2] Periksa keutuhan berkas
+    [3] Perbaiki kalau ada yang rusak
+    [4] Cabut pemasangan
+    [5] Batal
+```
+
+| Menu | Yang dilakukan |
+|---|---|
+| **1. Perbarui** | `git pull --ff-only`, bangun ulang `index.json`, segarkan catatan. Untuk katalog HTTP: mengingatkan `/reload` |
+| **2. Periksa** | Bandingkan hash setiap berkas dengan `index.json`; laporkan yang hilang atau berubah |
+| **3. Perbaiki** | Bangun ulang `index.json` dari disk, segarkan catatan, pull bila tertinggal. **Tidak** membuang perubahan lokal — hanya dilaporkan |
+| **4. Cabut** | Hapus entri dari config dan catatan, dengan konfirmasi |
+
+Non-interaktif (dipipe, CI, `irm | iex`) tetap dapat ringkasan status dan
+daftar perintah, tanpa menggantung menunggu input.
+
+Kalau Python tidak tersedia, `install.sh` dan `install.ps1` tetap bisa
+memasang. Menjalankan ulang keduanya akan memberi tahu bahwa sudah
+terpasang. Menu lengkap hanya ada di `install.py`.
+
+### Tanpa menu — perintah langsung
 
 ```bash
 python tools/update.py --check     # ada pembaruan? exit 2 bila ada
-python tools/update.py             # laporan saja
 python tools/update.py --apply     # tarik & terapkan
-python tools/update.py --record    # segarkan catatan
-python tools/update.py --json
+python tools/verify.py --all       # periksa keutuhan
+python tools/verify.py --all --repair
+python tools/install.py --remove
 ```
 
-Contoh keluaran:
+Contoh keluaran `--check`:
 
 ```
 sumber: ~/code/skills/skills
@@ -209,26 +248,32 @@ sumber: ~/code/skills/skills
 
 Cara kerjanya berbeda menurut jenis sumber:
 
-| Sumber | `--check` | `--apply` |
+| Sumber | Deteksi | Terapkan |
 |---|---|---|
-| Folder lokal (git clone) | `git fetch`, laporkan commit tertinggal + beda versi | `git pull --ff-only`, lalu bangun ulang `index.json`, lalu catat |
+| Folder lokal (git clone) | `git fetch`, laporkan commit tertinggal + beda versi | `git pull --ff-only`, bangun ulang `index.json`, catat |
 | Katalog HTTP | unduh `index.json`, bandingkan versi | tidak ada yang bisa ditarik — OpenCode mengunduh sendiri; jalankan `/reload` |
 
 `git pull` memakai `--ff-only`: bila repo kotor atau bercabang, pull ditolak
 dan **tidak ada yang diubah**. Lebih baik gagal jelas daripada mencampur
 perubahan.
 
-### Otomatis berkala
+### Kalau berkasnya rusak
 
-`--check` mengembalikan exit 2 saat ada pembaruan, jadi bisa dipasang di
-cron atau hook:
+`verify.py` menghitung ulang hash setiap berkas dan membandingkannya dengan
+`index.json`. Yang terdeteksi:
 
-```bash
-# tiap hari, lapor ke berkas
-0 8 * * * cd ~/code/skills && python tools/update.py --check >> ~/.skills-update.log 2>&1
-```
+- berkas hilang
+- isi berubah (hash beda)
+- berkas di disk yang belum masuk index
+- `SKILL.md` hilang
 
-Atau pre-commit di repo lain, agar skill selalu mutakhir sebelum bekerja.
+`--repair` membangun ulang index dari keadaan disk. Berkas yang isinya
+berbeda **dilaporkan, bukan ditimpa** — menghapus pekerjaan orang bukan
+urusan alat pemeriksa.
+
+Hash dinormalisasi ke LF sebelum dihitung, jadi CRLF di Windows dan LF di
+Linux menghasilkan hash yang sama. Tanpa itu, setiap `git checkout` akan
+memunculkan "isi berubah" palsu.
 
 ## Struktur
 
@@ -252,7 +297,8 @@ Atau pre-commit di repo lain, agar skill selalu mutakhir sebelum bekerja.
 │   ├── install.sh          ← pasang di macOS/Linux/WSL
 │   ├── install.ps1         ← pasang di Windows PowerShell
 │   ├── version.py          ← lihat & naikkan versi
-│   └── update.py           ← deteksi & terapkan pembaruan
+│   ├── update.py           ← deteksi & terapkan pembaruan
+│   └── verify.py           ← periksa keutuhan & perbaiki
 ├── evals/                  ← pasangan manusia vs mesin
 ├── tests/                  ← uji regresi
 ├── docs/DESIGN.md          ← keputusan desain + alasan
@@ -328,6 +374,7 @@ bukan yang perlu ditemukan otomatis.
 ```bash
 python tools/build_index.py --check     # index.json sinkron?
 python tools/version.py check           # semver semua skill sah?
+python tools/verify.py --all            # berkas utuh?
 python -m unittest discover -s tests -p "test_*.py"
 python evals/score.py
 ```

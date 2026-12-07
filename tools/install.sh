@@ -19,6 +19,23 @@
 
 set -eu
 
+# Delegasi ke install.py bila Python tersedia: menu, deteksi pembaruan, dan
+# perbaikan hanya ada di sana. Skrip ini tetap berdiri sendiri tanpa Python.
+# Ditaruh sebelum parsing argumen supaya "$@" masih utuh.
+if [ "${SKILLS_NO_DELEGATE:-}" != "1" ]; then
+    SELF_DIR=""
+    case "$0" in
+        */*) SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) ;;
+    esac
+    if [ -n "$SELF_DIR" ] && [ -f "$SELF_DIR/install.py" ]; then
+        if command -v python3 >/dev/null 2>&1; then
+            SKILLS_NO_DELEGATE=1 exec python3 "$SELF_DIR/install.py" "$@"
+        elif command -v python >/dev/null 2>&1; then
+            SKILLS_NO_DELEGATE=1 exec python "$SELF_DIR/install.py" "$@"
+        fi
+    fi
+fi
+
 URL=""
 SOURCE=""
 CONFIG=""

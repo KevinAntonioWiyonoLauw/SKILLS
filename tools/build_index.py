@@ -75,13 +75,22 @@ def read_frontmatter(path: Path) -> dict:
     return {k: v for k, v in meta.items() if v}
 
 
+def normalise_bytes(data: bytes) -> bytes:
+    """Seragamkan akhir baris sebelum hashing.
+
+    Tanpa ini, hash berubah hanya karena Git menulis CRLF di Windows dan LF
+    di Linux — pengguna akan melihat "isi berubah" padahal isinya sama.
+    """
+    return data.replace(b"\r\n", b"\n")
+
+
 def content_hash(skill_dir: Path, files: list[Path]) -> str:
     h = hashlib.sha256()
     for f in files:
         rel = f.relative_to(skill_dir).as_posix()
         h.update(rel.encode("utf-8"))
         h.update(b"\0")
-        h.update(f.read_bytes())
+        h.update(normalise_bytes(f.read_bytes()))
         h.update(b"\0")
     return h.hexdigest()[:12]
 
