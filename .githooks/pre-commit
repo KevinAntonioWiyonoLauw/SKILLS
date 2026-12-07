@@ -1,0 +1,22 @@
+#!/bin/sh
+# Cegah commit dengan skills/index.json basi atau uji yang gagal.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+PY=python
+command -v "$PY" >/dev/null 2>&1 || PY=python3
+
+"$PY" tools/build_index.py --check || {
+    echo "" >&2
+    echo "index.json tidak sinkron dengan isi skills/." >&2
+    echo "Jalankan: $PY tools/build_index.py  lalu tambahkan hasilnya." >&2
+    exit 1
+}
+
+"$PY" -m unittest discover -s tests -p "test_*.py" >/dev/null 2>&1 || {
+    echo "" >&2
+    echo "Uji gagal. Jalankan: $PY -m unittest discover -s tests -p \"test_*.py\"" >&2
+    exit 1
+}
+
+exit 0

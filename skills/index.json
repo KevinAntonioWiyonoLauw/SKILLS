@@ -1,0 +1,41 @@
+{
+  "skills": [
+    {
+      "name": "nulis-id",
+      "version": "06696e99df97",
+      "files": [
+        "overlay/jurnal-intl.md",
+        "overlay/jurnal-sinta.md",
+        "overlay/skripsi.md",
+        "references/en/README.md",
+        "references/en/register-and-voice.md",
+        "references/id/bagian/abstrak.md",
+        "references/id/bagian/hasil-pembahasan.md",
+        "references/id/bagian/metode.md",
+        "references/id/bagian/pendahuluan.md",
+        "references/id/bagian/simpulan.md",
+        "references/id/eyd-checklist.md",
+        "references/id/kalimat-dan-kohesi.md",
+        "references/id/laras-masa-kini.md",
+        "references/id/slop-katalog.json",
+        "scripts/docx_track_changes.py",
+        "scripts/engine.py",
+        "scripts/lint_id.py",
+        "scripts/manuscript_check.py",
+        "scripts/rules_id.py",
+        "scripts/slop_scan.py",
+        "scripts/specificity_gate.py",
+        "scripts/terminology_ledger.py",
+        "scripts/textio.py",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "review-naskah",
+      "version": "911da7b150b6",
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}
