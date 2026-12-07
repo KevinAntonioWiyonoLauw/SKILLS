@@ -1,0 +1,11 @@
+﻿__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+_tmp/
+*.revised.docx
+receipt.json
+istilah.json
+laporan.json
+.pytest_cache/

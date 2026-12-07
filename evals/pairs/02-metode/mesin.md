@@ -1,0 +1,7 @@
+Penelitian ini menggunakan metode kuantitatif dengan pendekatan yang komprehensif untuk memperoleh data yang akurat dan terpercaya. Populasi dalam penelitian ini adalah seluruh siswa yang ada di wilayah tersebut, sedangkan sampel diambil dengan teknik yang sesuai agar hasilnya representatif dan dapat digeneralisasi.
+
+Instrumen penelitian yang digunakan adalah kuesioner yang telah dirancang sedemikian rupa untuk mengumpulkan data sesuai dengan kebutuhan penelitian. Sebelum digunakan, instrumen telah melalui tahap uji validitas dan reliabilitas sehingga dapat dipastikan memiliki kualitas yang baik. Data dikumpulkan melalui proses yang sistematis dan terstruktur.
+
+Analisis data dilakukan dengan menggunakan perangkat lunak statistik yang canggih. Uji asumsi klasik dilakukan terlebih dahulu untuk memastikan model memenuhi syarat. Hasil analisis menunjukkan bahwa model yang digunakan memiliki kemampuan yang sangat baik dalam menjelaskan fenomena yang diteliti.
+
+Dengan demikian, dapat dikatakan bahwa metode yang digunakan dalam penelitian ini telah sesuai dengan tujuan penelitian dan mampu memberikan hasil yang valid serta dapat diandalkan untuk menjawab permasalahan yang telah dirumuskan pada bagian pendahuluan.

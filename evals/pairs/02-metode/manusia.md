@@ -1,0 +1,9 @@
+Penelitian ini memakai desain potong lintang pada 14 sekolah menengah di Kabupaten Sleman. Populasi adalah siswa kelas XI tahun ajaran 2025/2026 sebanyak 8.940 orang. Sampel dihitung dengan rumus Slovin pada taraf kesalahan 5%, menghasilkan minimal 383 responden; terkumpul 401, dan 12 dikeluarkan karena kuesioner tidak lengkap, menyisakan 389.
+
+Pengambilan sampel dilakukan secara acak berstrata menurut akreditasi sekolah, dengan alokasi proporsional terhadap jumlah siswa tiap strata. Instrumen berupa kuesioner 32 butir dengan skala Likert empat titik. Uji validitas isi dilakukan oleh tiga ahli pendidikan; uji validitas konstruk memakai korelasi butir-total dengan batas r ≥ 0,30, dan 29 butir lolos. Reliabilitas diukur dengan alpha Cronbach, menghasilkan 0,87.
+
+Data dikumpulkan selama empat minggu pada September 2025 melalui formulir daring yang diisi di laboratorium komputer sekolah. Pengisian didampingi peneliti untuk memastikan pemahaman butir. Variabel terikat adalah intensitas pemanfaatan perpustakaan, dioperasionalkan sebagai jumlah kunjungan yang dilaporkan sendiri dalam 30 hari terakhir. Variabel bebas mencakup aksesibilitas lokasi, kelengkapan koleksi, dan kenyamanan ruang baca.
+
+Analisis memakai regresi linear berganda setelah uji asumsi. Normalitas residual diuji dengan Kolmogorov-Smirnov (p = 0,214), multikolinearitas dengan VIF (semua < 2,1), dan heteroskedastisitas dengan uji Glejser (p = 0,372). Taraf signifikansi ditetapkan 0,05. Perhitungan dijalankan dengan SPSS 29.0.1.0.
+
+Penelitian ini tidak mengukur capaian belajar siswa, sehingga hubungan antara pemanfaatan perpustakaan dan prestasi akademik tidak dapat disimpulkan dari data ini.

@@ -1,0 +1,7 @@
+Hasil penelitian menunjukkan bahwa model random forest memberikan performa yang sangat baik dalam memprediksi hasil panen. Hal ini dibuktikan dengan nilai error yang lebih rendah dibandingkan dengan model lainnya. Temuan ini menunjukkan bahwa pendekatan berbasis machine learning merupakan pendekatan yang sangat menjanjikan dan memiliki potensi besar untuk dikembangkan lebih lanjut.
+
+Keunggulan model ini sejalan dengan berbagai penelitian terdahulu yang juga menemukan bahwa metode ensemble memberikan hasil yang lebih baik. Hal ini dikarenakan model ensemble mampu menangkap pola yang kompleks dalam data. Dengan demikian, dapat dikatakan bahwa penggunaan random forest merupakan pilihan yang tepat untuk permasalahan prediksi hasil panen.
+
+Meskipun demikian, penelitian ini masih memiliki beberapa keterbatasan. Namun demikian, hasil penelitian ini tetap dapat diandalkan dan memberikan kontribusi yang signifikan bagi pengembangan ilmu pengetahuan. Oleh karena itu, penelitian selanjutnya diharapkan dapat mengembangkan model ini dengan menggunakan dataset yang lebih besar dan metode yang lebih canggih.
+
+Secara keseluruhan, dapat disimpulkan bahwa penerapan teknologi machine learning dalam sektor pertanian memiliki prospek yang sangat cerah. Teknologi ini memainkan peran penting dalam mendukung ketahanan pangan nasional dan merupakan salah satu aspek krusial yang tidak dapat diabaikan di era digital saat ini.

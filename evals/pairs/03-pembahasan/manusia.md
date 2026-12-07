@@ -1,0 +1,9 @@
+Model prediksi hasil panen berbasis random forest mencapai RMSE 0,41 ton/ha pada data uji, lebih rendah daripada regresi linear (0,68 ton/ha) dan jaringan saraf padat (0,53 ton/ha). Penurunan error sebesar 40% terhadap baseline regresi konsisten dengan kemampuan model menangkap interaksi antara curah hujan dan fase tanam, yang tidak tertangkap model linear tanpa suku interaksi eksplisit.
+
+Keunggulan itu tidak bertahan pada seluruh rentang data. Ketika diuji per kecamatan, random forest kalah pada 7 dari 31 kecamatan dengan luas tanam di bawah 200 hektare, selisih RMSE rata-rata 0,09 ton/ha. Penyebab yang paling mungkin adalah jumlah sampel per kecamatan yang tidak mencukupi untuk membangun pohon yang stabil; pada kecamatan tersebut, rata-rata hanya tersedia 46 observasi per musim.
+
+Temuan ini berbeda dari Wibowo dan Lestari (2023), yang melaporkan keunggulan konsisten random forest pada 24 kecamatan di Jawa Timur. Perbedaan tersebut masuk akal karena rentang luas tanam pada studi mereka lebih sempit (350–900 hektare), sehingga kasus sampel kecil tidak muncul. Handayani (2024) melaporkan pola yang sejalan dengan temuan kami: keunggulan metode berbasis pohon menghilang pada n < 100 per unit analisis.
+
+Secara praktis, hasil ini menyarankan pemilihan model per kecamatan dengan ambang berbasis jumlah observasi, bukan satu model tunggal untuk seluruh wilayah. Ambang yang tampak dari data ini sekitar 100 observasi per musim panen; di bawah ambang itu, regresi dengan fitur interaksi lebih andal. Ambang tersebut belum diuji secara prospektif dan sebaiknya diperlakukan sebagai hipotesis kerja, bukan aturan final.
+
+Pengujian ini terbatas pada tiga musim tanam di satu provinsi. Variasi tanah dan praktik budidaya antarprovinsi tidak tercakup, sehingga generalisasi ke luar wilayah studi tidak diklaim.
