@@ -32,8 +32,9 @@
     },
     {
       "name": "review-naskah",
-      "version": "1.0.0+71324fecd0a9",
+      "version": "1.1.0+95891e197dbc",
       "files": [
+        "CHANGELOG.md",
         "SKILL.md"
       ]
     }
