@@ -79,6 +79,35 @@ class TestBuildIndex(unittest.TestCase):
             files = build_index.iter_skill_files(d)
             self.assertEqual([f.name for f in files], ["SKILL.md"])
 
+    def test_file_order_is_platform_independent(self):
+        """Urutan wajib berbasis string POSIX, bukan objek Path.
+
+        Path Windows mengabaikan huruf besar/kecil, Path POSIX tidak — dulu
+        'SKILL.md' jatuh di akhir di Windows dan di awal di Linux, sehingga
+        hash isi (dan index.json) berbeda antar platform dan CI gagal.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "demo"
+            (d / "scripts").mkdir(parents=True)
+            (d / "SKILL.md").write_text("---\nname: demo\n---\n",
+                                        encoding="utf-8")
+            (d / "scripts" / "a.py").write_text("print(1)\n",
+                                                encoding="utf-8")
+            rels = [f.relative_to(d).as_posix()
+                    for f in build_index.iter_skill_files(d)]
+            self.assertEqual(rels, ["SKILL.md", "scripts/a.py"])
+
+    def test_hash_ignores_line_endings(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "demo"
+            d.mkdir()
+            md = d / "SKILL.md"
+            md.write_bytes(b"---\nname: demo\n---\n")
+            v1 = build_index.content_hash(d, build_index.iter_skill_files(d))
+            md.write_bytes(b"---\r\nname: demo\r\n---\r\n")
+            v2 = build_index.content_hash(d, build_index.iter_skill_files(d))
+            self.assertEqual(v1, v2)
+
     def test_frontmatter_parsing(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "SKILL.md"

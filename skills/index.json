@@ -2,8 +2,9 @@
   "skills": [
     {
       "name": "nulis-id",
-      "version": "1.0.0+7fc3aac98829",
+      "version": "1.0.0+cb7ea2b416c6",
       "files": [
+        "SKILL.md",
         "overlay/jurnal-intl.md",
         "overlay/jurnal-sinta.md",
         "overlay/skripsi.md",
@@ -26,8 +27,7 @@
         "scripts/slop_scan.py",
         "scripts/specificity_gate.py",
         "scripts/terminology_ledger.py",
-        "scripts/textio.py",
-        "SKILL.md"
+        "scripts/textio.py"
       ]
     },
     {

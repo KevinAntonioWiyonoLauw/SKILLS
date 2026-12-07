@@ -32,9 +32,19 @@ SKIP_SUFFIX = {".pyc", ".pyo"}
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
+def sort_key(path: Path, base: Path) -> str:
+    """Kunci urut berbasis POSIX relatif, bukan objek Path.
+
+    Path Windows mengurutkan tanpa peduli huruf besar/kecil, Path POSIX peka
+    huruf. Tanpa kunci ini, urutan berkas (dan karena itu hash isi) berbeda
+    antara Windows dan Linux — CI langsung melihat index.json "basi".
+    """
+    return path.relative_to(base).as_posix()
+
+
 def iter_skill_files(skill_dir: Path) -> list[Path]:
     out: list[Path] = []
-    for p in sorted(skill_dir.rglob("*")):
+    for p in sorted(skill_dir.rglob("*"), key=lambda q: sort_key(q, skill_dir)):
         if not p.is_file():
             continue
         rel = p.relative_to(skill_dir)
@@ -121,7 +131,8 @@ def collect() -> tuple[list[dict], list[str]]:
     if not SKILLS_DIR.is_dir():
         return entries, ["folder skills/ tidak ada"]
 
-    for d in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
+    for d in sorted((p for p in SKILLS_DIR.iterdir() if p.is_dir()),
+                    key=lambda p: p.name):
         name = d.name
         if name in SKIP_DIRS:
             continue
