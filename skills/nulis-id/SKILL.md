@@ -11,6 +11,7 @@ description: >
   nggak natural, tata bahasa Indonesia, konsistensi istilah, lint naskah,
   tulis pendahuluan, tulis metode, tulis pembahasan, tulis simpulan.
   NOT for casual chat, code comments, or English-only marketing copy.
+version: 1.0.0
 license: MIT
 ---
 

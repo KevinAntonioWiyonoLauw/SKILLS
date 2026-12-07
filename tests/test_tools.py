@@ -45,12 +45,30 @@ class TestBuildIndex(unittest.TestCase):
             (d / "SKILL.md").write_text("---\nname: demo\n---\n",
                                         encoding="utf-8")
             files = build_index.iter_skill_files(d)
-            v1 = build_index.content_version(d, files)
+            v1 = build_index.content_hash(d, files)
             (d / "scripts" / "a.py").write_text("print(1)\n",
                                                 encoding="utf-8")
             files = build_index.iter_skill_files(d)
-            v2 = build_index.content_version(d, files)
+            v2 = build_index.content_hash(d, files)
             self.assertNotEqual(v1, v2)
+
+    def test_parse_version(self):
+        self.assertEqual(build_index.parse_version("1.2.3"), "1.2.3")
+        self.assertEqual(build_index.parse_version(""), "0.0.0")
+        self.assertEqual(build_index.parse_version("abc"), "0.0.0")
+        self.assertEqual(build_index.parse_version("1.2"), "0.0.0")
+
+    def test_split_version(self):
+        self.assertEqual(build_index.split_version("1.2.3+abc"),
+                         ("1.2.3", "abc"))
+        self.assertEqual(build_index.split_version("1.2.3"), ("1.2.3", ""))
+
+    def test_index_version_is_semver_plus_hash(self):
+        entries, _ = build_index.collect()
+        for e in entries:
+            semver, digest = build_index.split_version(e["version"])
+            self.assertRegex(semver, r"^\d+\.\d+\.\d+$")
+            self.assertEqual(len(digest), 12)
 
     def test_skips_pycache(self):
         with tempfile.TemporaryDirectory() as td:
@@ -163,6 +181,149 @@ class TestInstall(unittest.TestCase):
     def test_resolve_config_explicit(self):
         p = install.resolve_config("C:/tmp/x.json", False)
         self.assertEqual(str(p).replace("\\", "/"), "C:/tmp/x.json")
+
+
+class TestManifest(unittest.TestCase):
+    def setUp(self):
+        import _manifest
+        self.m = _manifest
+
+    def test_versions_of(self):
+        idx = {"skills": [{"name": "a", "version": "1.0.0+aaa"},
+                          {"name": "b", "version": "2.0.0+bbb"}]}
+        self.assertEqual(self.m.versions_of(idx),
+                         {"a": "1.0.0+aaa", "b": "2.0.0+bbb"})
+
+    def test_versions_of_bad_input(self):
+        self.assertEqual(self.m.versions_of(None), {})
+        self.assertEqual(self.m.versions_of({}), {})
+
+    def test_semver_and_hash_split(self):
+        self.assertEqual(self.m.semver_of("1.2.3+abc"), "1.2.3")
+        self.assertEqual(self.m.hash_of("1.2.3+abc"), "abc")
+        self.assertEqual(self.m.semver_of("1.2.3"), "1.2.3")
+        self.assertEqual(self.m.hash_of("1.2.3"), "")
+
+    def test_record_and_persist(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / self.m.NAME
+            data = self.m.load(p)
+            self.m.record(data, "G:\\a\\skills", {"x": "1.0.0+aaa"})
+            self.m.save(p, data)
+            back = self.m.load(p)
+            self.assertIn("G:/a/skills", back["sources"])
+            self.assertEqual(back["sources"]["G:/a/skills"]["skills"],
+                             {"x": "1.0.0+aaa"})
+
+    def test_record_keeps_registered_date(self):
+        data = self.m.load(Path("/nonexistent/x.json"))
+        self.m.record(data, "s", {"a": "1"})
+        first = data["sources"]["s"]["registered"]
+        self.m.record(data, "s", {"a": "2"})
+        self.assertEqual(data["sources"]["s"]["registered"], first)
+        self.assertEqual(data["sources"]["s"]["skills"], {"a": "2"})
+
+    def test_forget(self):
+        data = self.m.load(Path("/nonexistent/x.json"))
+        self.m.record(data, "s", {"a": "1"})
+        self.m.forget(data, "s")
+        self.assertNotIn("s", data["sources"])
+
+    def test_path_for_sits_beside_config(self):
+        p = self.m.path_for("C:/cfg/opencode.json")
+        self.assertEqual(p.name, self.m.NAME)
+        self.assertEqual(p.parent.name, "cfg")
+
+
+class TestUpdate(unittest.TestCase):
+    def setUp(self):
+        import update
+        self.u = update
+
+    def test_compare_new(self):
+        rows = self.u.compare({}, {"a": "1.0.0+x"})
+        self.assertEqual(rows[0]["status"], "baru")
+        self.assertTrue(rows[0]["changed"])
+
+    def test_compare_identical(self):
+        rows = self.u.compare({"a": "1.0.0+x"}, {"a": "1.0.0+x"})
+        self.assertEqual(rows[0]["status"], "terkini")
+        self.assertFalse(rows[0]["changed"])
+
+    def test_compare_semver_bump(self):
+        rows = self.u.compare({"a": "1.0.0+x"}, {"a": "1.1.0+y"})
+        self.assertIn("1.0.0", rows[0]["status"])
+        self.assertIn("1.1.0", rows[0]["status"])
+        self.assertTrue(rows[0]["changed"])
+
+    def test_compare_content_only_change(self):
+        rows = self.u.compare({"a": "1.0.0+x"}, {"a": "1.0.0+y"})
+        self.assertEqual(rows[0]["status"], "isi berubah")
+        self.assertTrue(rows[0]["changed"])
+
+    def test_compare_missing(self):
+        rows = self.u.compare({"a": "1.0.0+x"}, {})
+        self.assertEqual(rows[0]["status"], "hilang")
+
+    def test_git_pull_rejects_non_repo(self):
+        with tempfile.TemporaryDirectory() as td:
+            ok, msg = self.u.git_pull(str(Path(td) / "skills"))
+            self.assertFalse(ok)
+            self.assertIn("bukan repo git", msg)
+
+    def test_rebuild_index_missing_tool(self):
+        with tempfile.TemporaryDirectory() as td:
+            ok, msg = self.u.rebuild_index(str(Path(td) / "skills"))
+            self.assertFalse(ok)
+            self.assertIn("build_index", msg)
+
+
+class TestVersionTool(unittest.TestCase):
+    def setUp(self):
+        import version
+        self.v = version
+
+    def test_bump_patch(self):
+        self.assertEqual(self.v.bump("1.2.3", "patch"), "1.2.4")
+
+    def test_bump_minor(self):
+        self.assertEqual(self.v.bump("1.2.3", "minor"), "1.3.0")
+
+    def test_bump_major(self):
+        self.assertEqual(self.v.bump("1.2.3", "major"), "2.0.0")
+
+    def test_bump_rejects_invalid(self):
+        with self.assertRaises(ValueError):
+            self.v.bump("1.2", "patch")
+
+    def test_read_write_roundtrip(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "SKILL.md"
+            p.write_text("---\nname: x\nversion: 1.0.0\n---\n\nisi\n",
+                         encoding="utf-8")
+            self.assertEqual(self.v.read_version(p), "1.0.0")
+            self.v.write_version(p, "1.1.0")
+            self.assertEqual(self.v.read_version(p), "1.1.0")
+            self.assertIn("isi", p.read_text(encoding="utf-8"))
+
+    def test_write_inserts_when_absent(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "SKILL.md"
+            p.write_text("---\nname: x\n---\n\nisi\n", encoding="utf-8")
+            self.v.write_version(p, "0.1.0")
+            self.assertEqual(self.v.read_version(p), "0.1.0")
+
+    def test_read_missing_returns_none(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "SKILL.md"
+            p.write_text("---\nname: x\n---\n", encoding="utf-8")
+            self.assertIsNone(self.v.read_version(p))
+
+    def test_repo_skills_have_valid_semver(self):
+        for d in self.v.skill_dirs():
+            v = self.v.read_version(d / "SKILL.md")
+            self.assertIsNotNone(v, f"{d.name} tanpa version")
+            self.assertRegex(v, r"^\d+\.\d+\.\d+$", f"{d.name}: {v}")
 
 
 if __name__ == "__main__":

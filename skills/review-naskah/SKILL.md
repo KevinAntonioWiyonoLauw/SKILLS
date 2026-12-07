@@ -8,6 +8,7 @@ description: >
   findings with evidence and consequence. Never modifies files. Triggers on:
   review naskah, nilai naskah, simulasi reviewer, cek kesiapan submit,
   temukan masalah naskah, bedah naskah. NOT for rewriting or revising.
+version: 1.0.0
 license: MIT
 ---
 

@@ -75,7 +75,7 @@ def read_frontmatter(path: Path) -> dict:
     return {k: v for k, v in meta.items() if v}
 
 
-def content_version(skill_dir: Path, files: list[Path]) -> str:
+def content_hash(skill_dir: Path, files: list[Path]) -> str:
     h = hashlib.sha256()
     for f in files:
         rel = f.relative_to(skill_dir).as_posix()
@@ -84,6 +84,25 @@ def content_version(skill_dir: Path, files: list[Path]) -> str:
         h.update(f.read_bytes())
         h.update(b"\0")
     return h.hexdigest()[:12]
+
+
+SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+
+
+def parse_version(frontmatter_version: str) -> str:
+    """Ambil semver dari frontmatter. Default 0.0.0 bila kosong/tak sah."""
+    v = (frontmatter_version or "").strip()
+    if SEMVER.match(v):
+        return v
+    return "0.0.0"
+
+
+def split_version(version: str) -> tuple[str, str]:
+    """'1.2.3+abc123' -> ('1.2.3', 'abc123')"""
+    if "+" in version:
+        semver, _, digest = version.partition("+")
+        return semver, digest
+    return version, ""
 
 
 def collect() -> tuple[list[dict], list[str]]:
@@ -112,10 +131,21 @@ def collect() -> tuple[list[dict], list[str]]:
             problems.append(f"{name}/ bukan kebab-case; ID portabel "
                             f"disarankan ^[a-z0-9]+(-[a-z0-9]+)*$")
 
+        raw_version = meta.get("version", "")
+        semver = parse_version(raw_version)
+        if raw_version and semver == "0.0.0" and raw_version != "0.0.0":
+            problems.append(
+                f"{name}/ version tidak sah: {raw_version!r} — pakai "
+                f"MAJOR.MINOR.PATCH, mis. 1.0.0")
+
         files = iter_skill_files(d)
+        digest = content_hash(d, files)
         entries.append({
             "name": name,
-            "version": content_version(d, files),
+            # semver untuk manusia, hash untuk cache-busting OpenCode.
+            # Perubahan isi selalu mengubah version, jadi cache tak pernah basi
+            # meski lupa menaikkan semver.
+            "version": f"{semver}+{digest}",
             "files": [f.relative_to(d).as_posix() for f in files],
         })
 

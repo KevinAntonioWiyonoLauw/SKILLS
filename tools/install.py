@@ -37,6 +37,8 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+import _manifest
+
 # --------------------------------------------------------------------------
 # Lokasi config
 # --------------------------------------------------------------------------
@@ -321,23 +323,46 @@ def main(argv=None) -> int:
         print("\n(dry-run: tidak ada berkas ditulis)")
         return 0
 
-    if action in ("sudah terpasang", "entri tidak ditemukan"):
+    wrote = False
+    if action not in ("sudah terpasang", "entri tidak ditemukan",
+                      "tidak ada entri skills"):
+        if config_path.exists():
+            saved = backup(config_path)
+            print(f"cadangan : {saved.name}")
+
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        config_path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+        print(f"ditulis  : {config_path}")
+        wrote = True
+
+    # Catat versi yang terpasang, supaya update.py bisa mendeteksi pembaruan.
+    # Dijalankan juga saat "sudah terpasang" — pemasangan lama belum punya
+    # catatan, dan manifest harus bisa dibuat tanpa mengubah config.
+    mpath = _manifest.path_for(config_path)
+    mdata = _manifest.load(mpath)
+    if args.remove:
+        _manifest.forget(mdata, source)
+        action_m = "sumber dilupakan"
+    else:
+        versions = _manifest.versions_of(_manifest.index_of(source))
+        if versions:
+            _manifest.record(mdata, source, versions)
+            action_m = f"{len(versions)} skill dicatat"
+        else:
+            action_m = "katalog tidak terbaca, catatan dilewati"
+    _manifest.save(mpath, mdata)
+    print(f"catatan  : {mpath} ({action_m})")
+
+    if not wrote and not args.remove:
         return 0
 
-    if config_path.exists():
-        saved = backup(config_path)
-        print(f"cadangan : {saved.name}")
-
-    config_path.parent.mkdir(parents=True, exist_ok=True)
-    config_path.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8")
-
-    print(f"ditulis  : {config_path}")
     print()
     print("langkah berikutnya:")
     print("  1. jalankan /reload di OpenCode (atau simpan ulang config)")
     print("  2. panggil skill dengan @<id>, mis. @nulis-id")
+    print("  3. cek pembaruan kapan saja: python tools/update.py --check")
     return 0
 
 
