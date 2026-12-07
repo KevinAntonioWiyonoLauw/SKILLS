@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "nulis-id",
-      "version": "06696e99df97",
+      "version": "a727b70b54b2",
       "files": [
         "overlay/jurnal-intl.md",
         "overlay/jurnal-sinta.md",
@@ -32,7 +32,7 @@
     },
     {
       "name": "review-naskah",
-      "version": "911da7b150b6",
+      "version": "107443882b6c",
       "files": [
         "SKILL.md"
       ]

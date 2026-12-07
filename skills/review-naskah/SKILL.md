@@ -89,7 +89,7 @@ Jalankan dulu, baca hasilnya, lalu **verifikasi sendiri**. Lint memberi
 lokasi, bukan penilaian.
 
 ```bash
-S="G:\Project\SKILLS\skills\nulis-id\scripts"
+S="scripts"
 
 python "$S\manuscript_check.py" "BERKAS" --stage revise -v
 python "$S\lint_id.py" "BERKAS" --stage final

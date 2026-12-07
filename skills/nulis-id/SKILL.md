@@ -38,28 +38,31 @@ menghasilkan kalimat kosong yang rapi.
 
 ## Lokasi script
 
-Semua perintah di bawah memakai path absolut. Jalankan dengan `bash`/`shell`.
+Semua perintah dijalankan **dari folder yang memuat `SKILL.md` ini**. Path di
+bawah relatif terhadap folder itu — jangan pakai path absolut, skill ini
+harus jalan di mesin mana pun.
 
-```
-G:\Project\SKILLS\skills\nulis-id\scripts\
-```
+Kalau folder kerja saat ini bukan folder skill, `cd` dulu ke base directory
+skill ini sebelum menjalankan perintah.
 
 | Berkas | Fungsi |
 |---|---|
-| `lint_id.py` | 52 aturan EYD + laras + kalimat |
-| `slop_scan.py` | skor densitas klise 0–100 |
-| `specificity_gate.py` | klaim tanpa rujukan → UNVERIFIED |
-| `manuscript_check.py` | orkestrator + receipt SHA-256 |
-| `terminology_ledger.py` | buku istilah terkunci |
-| `docx_track_changes.py` | tulis balik .docx dengan Track Changes |
-| `textio.py`, `engine.py`, `rules_id.py` | mesin internal |
+| `scripts/lint_id.py` | 52 aturan EYD + laras + kalimat |
+| `scripts/slop_scan.py` | skor densitas klise 0–100 |
+| `scripts/specificity_gate.py` | klaim tanpa rujukan → UNVERIFIED |
+| `scripts/manuscript_check.py` | orkestrator + receipt SHA-256 |
+| `scripts/terminology_ledger.py` | buku istilah terkunci |
+| `scripts/docx_track_changes.py` | tulis balik .docx dengan Track Changes |
+| `scripts/textio.py`, `engine.py`, `rules_id.py` | mesin internal |
+
+Butuh Python 3.11+. Tidak ada dependensi luar — hanya pustaka standar.
 
 ## Alur kerja
 
 ### 1. Diagnosis — selalu mulai dari sini
 
 ```bash
-python "G:\Project\SKILLS\skills\nulis-id\scripts\manuscript_check.py" "BERKAS" --stage revise -v
+python scripts/manuscript_check.py "BERKAS" --stage revise -v
 ```
 
 Keluaran memberi tiga angka: lint (error/warn/info), skor slop, dan jumlah
@@ -71,16 +74,16 @@ Stage: `draft` (longgar) · `revise` (sedang, default) · `final` (ketat).
 ### 2. Rinci per aturan
 
 ```bash
-python "...\lint_id.py" "BERKAS" --stage revise
-python "...\lint_id.py" --list                      # daftar 52 aturan
-python "...\lint_id.py" "BERKAS" --only ID001,ID030 # sasaran tertentu
-python "...\lint_id.py" "BERKAS" --json
+python scripts/lint_id.py "BERKAS" --stage revise
+python scripts/lint_id.py --list                      # daftar 52 aturan
+python scripts/lint_id.py "BERKAS" --only ID001,ID030 # sasaran tertentu
+python scripts/lint_id.py "BERKAS" --json
 ```
 
 ### 3. Gerbang klaim
 
 ```bash
-python "...\specificity_gate.py" "BERKAS" --explain
+python scripts/specificity_gate.py "BERKAS" --explain
 ```
 
 Setiap kalimat ditandai bila memuat superlatif, komparatif, kausal,
@@ -93,7 +96,7 @@ sendiri — tidak boleh meminjam dari kalimat tetangga.
 ### 4. Skor klise
 
 ```bash
-python "...\slop_scan.py" "BERKAS"
+python scripts/slop_scan.py "BERKAS"
 ```
 
 Katalog ada di `references/id/slop-katalog.json` — data, bukan kode.
@@ -107,13 +110,13 @@ Rantai tiga langkah, gagal-tertutup:
 
 ```bash
 # a. periksa dan terbitkan receipt
-python "...\manuscript_check.py" "naskah.docx" --receipt-out "receipt.json"
+python scripts/manuscript_check.py "naskah.docx" --receipt-out "receipt.json"
 
 # b. susun rencana suntingan (JSON)
 #    {"author":"nulis-id","edits":[{"find":"di analisis","replace":"dianalisis"}]}
 
 # c. terapkan sebagai Track Changes
-python "...\docx_track_changes.py" --docx "naskah.docx" --edits "edits.json" \
+python scripts/docx_track_changes.py --docx "naskah.docx" --edits "edits.json" \
     --receipt "receipt.json" --out "naskah.revised.docx"
 ```
 
@@ -126,11 +129,11 @@ Tambahkan `--require-pass` bila hanya naskah yang sudah bersih boleh ditulis.
 ### 6. Istilah
 
 ```bash
-python "...\terminology_ledger.py" --ledger istilah.json init
-python "...\terminology_ledger.py" --ledger istilah.json scan "BERKAS"
-python "...\terminology_ledger.py" --ledger istilah.json add \
+python scripts/terminology_ledger.py --ledger istilah.json init
+python scripts/terminology_ledger.py --ledger istilah.json scan "BERKAS"
+python scripts/terminology_ledger.py --ledger istilah.json add \
     --term "cache" --variant "memori singgahan" --forbidden "cache memory"
-python "...\terminology_ledger.py" --ledger istilah.json check "BERKAS"
+python scripts/terminology_ledger.py --ledger istilah.json check "BERKAS"
 ```
 
 ## Referensi

@@ -122,19 +122,19 @@ pilihan paling aman untuk ilmu sosial, IEEE untuk teknik.
 
 1. **Sebelum menulis bab:** kunci istilah.
    ```bash
-   python "...\terminology_ledger.py" --ledger istilah.json scan draf/bab1.docx
+   python scripts/terminology_ledger.py --ledger istilah.json scan draf/bab1.docx
    ```
 2. **Per bab selesai:** periksa.
    ```bash
-   python "...\manuscript_check.py" draf/bab1.docx --stage revise -v
+   python scripts/manuscript_check.py draf/bab1.docx --stage revise -v
    ```
 3. **Sebelum menyerahkan ke pembimbing:** mode final.
    ```bash
-   python "...\manuscript_check.py" draf/ --stage final
+   python scripts/manuscript_check.py draf/ --stage final
    ```
 4. **Konsistensi lintas bab:** periksa istilah di semua berkas sekaligus.
    ```bash
-   python "...\terminology_ledger.py" --ledger istilah.json check draf/bab4.docx
+   python scripts/terminology_ledger.py --ledger istilah.json check draf/bab4.docx
    ```
 
 ## Yang tidak bisa diperiksa mesin

@@ -141,18 +141,18 @@ hanya 28 yang disitasi.
 
 ```bash
 # periksa naskah sebelum submit
-python "...\manuscript_check.py" naskah.docx --stage final -v
+python scripts/manuscript_check.py naskah.docx --stage final -v
 
 # terbitkan receipt, lalu tulis balik koreksi sebagai Track Changes
-python "...\manuscript_check.py" naskah.docx --receipt-out receipt.json
-python "...\docx_track_changes.py" --docx naskah.docx \
+python scripts/manuscript_check.py naskah.docx --receipt-out receipt.json
+python scripts/docx_track_changes.py --docx naskah.docx \
     --edits edits.json --receipt receipt.json
 ```
 
 Untuk `.tex`, lint bekerja langsung pada berkas sumber:
 
 ```bash
-python "...\lint_id.py" naskah.tex --stage final
+python scripts/lint_id.py naskah.tex --stage final
 ```
 
 Blok `tabular`, `figure`, `lstlisting`, dan matematika otomatis dilewati

@@ -154,7 +154,7 @@ Bila naskah berasal dari bahasa Indonesia:
    ketidakcocokan paling sering.
 
 ```bash
-python "...\specificity_gate.py" paper_en.md --explain
+python scripts/specificity_gate.py paper_en.md --explain
 ```
 
 Gerbang klaim bekerja sebagian pada teks Inggris (lihat

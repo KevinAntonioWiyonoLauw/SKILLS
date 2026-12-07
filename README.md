@@ -14,39 +14,68 @@ Saat ini berisi perkakas penulisan akademik Bahasa Indonesia.
 
 ## Pasang
 
-Tiga cara, dari yang paling sederhana.
+Tidak butuh drive, path, atau username tertentu. Pilih satu.
 
-### 1. Folder lokal
+### Untuk pengguna biasa — satu perintah, dari internet
 
-Clone repo di mana saja, lalu tambahkan satu baris ke `opencode.json`:
+```bash
+python tools/install.py --url https://<user>.github.io/<repo>/skills/
+```
+
+Atau tanpa clone sama sekali:
+
+```bash
+curl -fsSL https://<user>.github.io/<repo>/tools/install.py | python - --url https://<user>.github.io/<repo>/skills/
+```
+
+Installer menulis satu entri ke `opencode.json`, setelah membuat cadangan.
+Tidak menyentuh setelan lain.
+
+### Sudah clone repo — pakai folder lokal
+
+```bash
+python tools/install.py                 # global, sumber = skills/ repo ini
+python tools/install.py --project       # config proyek (./opencode.json)
+python tools/install.py --source /opt/skills
+```
+
+### Manual — tambah satu baris
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "skills": ["G:/Project/SKILLS/skills"]
+  "skills": ["https://<user>.github.io/<repo>/skills/"]
 }
 ```
 
-Semua skill langsung terdaftar. Tidak perlu menyalin per skill, tidak perlu
-symlink. Config reload tanpa restart.
-
-### 2. Katalog HTTP — tanpa clone
-
-Repo bisa disajikan lewat GitHub Pages, lalu:
-
-```jsonc
-{ "skills": ["https://<user>.github.io/<repo>/skills/"] }
-```
-
-OpenCode mengunduh `index.json`, lalu setiap berkas per skill. Versi di
+Katalog HTTP: OpenCode mengunduh `index.json`, lalu setiap berkas per skill
+ke cache-nya. Tidak ada folder yang harus dipelihara pengguna. Versi di
 `index.json` berubah otomatis saat isi skill berubah, jadi cache ikut
 di-refresh.
 
-### 3. Global — untuk semua proyek
+### Kelola pemasangan
 
-Sama seperti nomor 1, tetapi tulis di
-`~/.config/opencode/opencode.json`. Entri `skills` di config global berlaku
-untuk setiap sesi.
+```bash
+python tools/install.py --print          # lihat cuplikan, jangan tulis
+python tools/install.py --dry-run        # simulasi
+python tools/install.py --remove         # cabut entri
+```
+
+Installer **menolak** menyunting config yang memuat komentar — menulis
+ulang JSON akan menghapus komentar pengguna. Dalam kasus itu ia mencetak
+cuplikan untuk ditempel manual.
+
+Setelah terpasang, jalankan `/reload` di OpenCode (config juga dimuat ulang
+otomatis saat berkas disimpan).
+
+### Ke mana berkas pergi
+
+| Mode | Lokasi |
+|---|---|
+| `--url` katalog | cache OpenCode, dikelola otomatis |
+| `--source` / lokal | folder yang ditunjuk, dibaca langsung |
+| Config global | `~/.config/opencode/opencode.json` (atau `$XDG_CONFIG_HOME`) |
+| Config proyek | `./opencode.json` atau `./.opencode/opencode.json` |
 
 ## Pakai
 
@@ -86,8 +115,10 @@ python tools/build_index.py
 
 ```
 .
+├── .github/workflows/
+│   └── pages.yml           ← terbitkan skills/ sebagai katalog HTTP
 ├── skills/
-│   ├── index.json          ← katalog HTTP, digenerate
+│   ├── index.json          ← katalog, digenerate
 │   ├── nulis-id/
 │   │   ├── SKILL.md        ← wajib
 │   │   ├── references/
@@ -97,13 +128,32 @@ python tools/build_index.py
 │       └── SKILL.md
 ├── tools/
 │   ├── build_index.py      ← regenerate index.json
-│   └── new_skill.py        ← scaffolder skill baru
+│   ├── new_skill.py        ← scaffolder skill baru
+│   └── install.py          ← pasang ke OpenCode, lintas mesin
 ├── evals/                  ← pasangan manusia vs mesin
 ├── tests/                  ← uji regresi
 ├── docs/DESIGN.md          ← keputusan desain + alasan
 ├── LICENSE
 └── README.md
 ```
+
+## Menerbitkan
+
+Supaya orang lain bisa memasang tanpa clone:
+
+1. Push repo ke GitHub, branch `main`
+2. **Settings → Pages → Source: GitHub Actions**
+3. Push apa pun — workflow `.github/workflows/pages.yml` menguji, memeriksa
+   `index.json` sinkron, lalu menerbitkan isi `skills/`
+
+URL katalog jadi:
+
+```
+https://<user>.github.io/<repo>/skills/
+```
+
+Workflow sengaja gagal bila `index.json` basi atau ada uji yang tidak lulus.
+Katalog yang rusak tidak akan pernah terbit.
 
 ## Aturan penulisan skill
 
