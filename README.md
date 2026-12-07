@@ -1,65 +1,84 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/KevinAntonioWiyonoLauw/SKILLS/raw/main/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://github.com/KevinAntonioWiyonoLauw/SKILLS/raw/main/assets/banner-light.svg">
+    <img src="https://github.com/KevinAntonioWiyonoLauw/SKILLS/raw/main/assets/banner-light.svg" alt="Skills — perkakas penulisan akademik Indonesia untuk agen AI" width="100%" />
+  </picture>
+</p>
+
+<div align="center">
+
 # Skills
 
-Koleksi skill untuk agen AI. Setiap folder di `skills/` adalah satu skill
-mandiri yang bisa dipasang, dipakai, dan diperbarui sendiri-sendiri.
+<code>irm https://kevinantoniowiyonolauw.github.io/SKILLS/tools/install.ps1 | iex</code>
 
-Saat ini berisi perkakas penulisan akademik Bahasa Indonesia.
+[Katalog](https://kevinantoniowiyonolauw.github.io/SKILLS/skills/index.json) · [Pasang](#pasang) · [Pakai](#pakai) · [Kelola](#kelola-pemasangan) · [Versi](#versi) · [Eval](#eval) · [FAQ](#faq)
+
+[![pages](https://img.shields.io/github/actions/workflow/status/KevinAntonioWiyonoLauw/SKILLS/pages.yml?style=flat-square&label=pages&color=2ea043)](https://github.com/KevinAntonioWiyonoLauw/SKILLS/actions/workflows/pages.yml)
+[![tes](https://img.shields.io/badge/tes-100%20OK-2ea043?style=flat-square)](tests/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](tools/)
+[![skill](https://img.shields.io/badge/skill-2-2563eb?style=flat-square)](skills/)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
+
+</div>
+
+---
+
+**Skills** adalah koleksi skill untuk agen AI. Setiap folder di `skills/` adalah satu skill mandiri yang bisa dipasang, dipakai, dan diperbarui sendiri-sendiri. Isinya sekarang perkakas penulisan akademik Bahasa Indonesia: satu skill menulis dan merevisi, satu skill menilai tanpa mengedit.
+
+Tidak ada server, tidak ada daemon, tidak ada `pip install`. Skill adalah markdown dan skrip pustaka-standar. Katalognya satu berkas JSON yang diterbitkan GitHub Pages, dan versinya berubah sendiri saat isi skill berubah — jadi cache agen tidak pernah basi meski kamu lupa menaikkan semver.
+
+## Apa yang dikejar
+
+Setiap pasangan di bawah ini satu topik, ditulis dua kali. Yang kiri karangan mesin, yang kanan tulisan manusia. Keduanya tinggal di [`evals/pairs/`](evals/pairs/) dan dipakai [`evals/score.py`](evals/score.py) untuk mengukur apakah pemindai benar-benar bisa membedakannya — bukan sebagai contoh keluaran skill.
+
+| **Abstrak gaya mesin** | **Abstrak yang bisa dipertahankan** |
+|:--|:--|
+| Dalam era digital yang terus berkembang pesat, sistem rekomendasi memainkan peran penting dalam meningkatkan pengalaman pengguna. Penting untuk dicatat bahwa personalisasi merupakan salah satu aspek krusial yang tidak dapat diabaikan. Hasil penelitian menunjukkan bahwa sistem yang dikembangkan berjalan dengan sangat baik dan memberikan performa yang memuaskan sesuai dengan harapan. | Eksperimen memakai data 18 bulan dari satu lokapasar elektronik Indonesia dengan 412.000 pengguna dan 96.000 produk. Pada pengguna dengan riwayat di bawah lima interaksi, hibrida mencatat presisi@10 sebesar 0,081, dibandingkan 0,034 pada kolaboratif. Selisihnya signifikan (uji Wilcoxon, p < 0,001, n = 4.200). Titik silang terjadi pada sekitar sebelas interaksi. |
+| Nol angka, nol klaim yang bisa diuji. Kalimatnya benar semua dan tidak mengatakan apa pun. | Setiap kalimat membawa angka, satuan, atau batas. Yang tidak terukur ditandai, bukan dikarang. |
+
+Skor pemindai saat ini: **9/9 cek lolos**, selisih skor mesin terhadap manusia antara **+51 dan +90** poin. Jalankan sendiri: `python evals/score.py`.
 
 ## Isi
 
-| Skill | Fungsi |
-|---|---|
-| [`nulis-id`](skills/nulis-id/SKILL.md) | Menulis, merevisi, dan memeriksa prosa akademik Indonesia — EYD V, laras masa kini, gerbang klaim |
-| [`review-naskah`](skills/review-naskah/SKILL.md) | Menilai naskah tanpa mengedit — four-pass review dengan temuan berlokasi |
+| Skill | Fungsi | Untuk |
+|---|---|---|
+| [`nulis-id`](skills/nulis-id/SKILL.md) | Menulis, merevisi, dan memeriksa prosa akademik Indonesia — EYD V, laras masa kini, gerbang klaim | Skripsi, tesis, artikel SINTA, jurnal internasional |
+| [`review-naskah`](skills/review-naskah/SKILL.md) | Menilai naskah tanpa mengedit — four-pass review dengan temuan berlokasi | Simulasi reviewer, cek kelayakan sidang, kesiapan submit |
+
+`nulis-id` memuat 24 berkas: rujukan per bagian (pendahuluan, metode, hasil-pembahasan, simpulan, abstrak), checklist EYD V, katalog slop, overlay per jalur publikasi, dan sembilan skrip Python untuk lint, pemindaian slop, gerbang spesifisitas, dan pelacakan istilah. `review-naskah` sengaja satu berkas — tugasnya menilai, bukan mengubah.
 
 ## Pasang
 
-Tidak butuh drive, path, atau username tertentu. Pilih satu.
+Tidak butuh drive, path, atau username tertentu. Pilih satu pintu.
 
-### Untuk pengguna biasa — satu perintah, dari internet
+### Satu perintah, dari internet
 
 Windows (PowerShell 5.1+, tanpa Python):
 
 ```powershell
-irm https://<user>.github.io/<repo>/tools/install.ps1 | iex
+irm https://kevinantoniowiyonolauw.github.io/SKILLS/tools/install.ps1 | iex
 ```
 
-macOS / Linux / WSL / Git Bash (tanpa Python; memakai `python3`, `jq`, atau
-`node` mana pun yang ada):
+macOS / Linux / WSL / Git Bash (tanpa Python; memakai `python3`, `jq`, atau `node` mana pun yang ada):
 
 ```bash
-curl -fsSL https://<user>.github.io/<repo>/tools/install.sh | sh -s -- --url https://<user>.github.io/<repo>/skills/
+curl -fsSL https://kevinantoniowiyonolauw.github.io/SKILLS/tools/install.sh | sh -s -- --url https://kevinantoniowiyonolauw.github.io/SKILLS/skills/
 ```
 
-Butuh Python (lebih lengkap, termasuk pencatatan versi untuk deteksi
-pembaruan):
+Python (paling lengkap — menu, deteksi pembaruan, perbaikan):
 
 ```bash
-curl -fsSL https://<user>.github.io/<repo>/tools/install.py | python - --url https://<user>.github.io/<repo>/skills/
+curl -fsSL https://kevinantoniowiyonolauw.github.io/SKILLS/tools/install.py | python - --url https://kevinantoniowiyonolauw.github.io/SKILLS/skills/
 ```
 
-Atau jalankan dari salinan lokal:
-
-```bash
-python tools/install.py --url https://<user>.github.io/<repo>/skills/
-```
-
-Installer menulis satu entri ke `opencode.json`, setelah membuat cadangan.
-Tidak menyentuh setelan lain.
+Ketiganya berperilaku sama: **cadangan dulu**, idempoten, `--remove`, `--print`, `--dry-run`, dan menolak config yang memuat komentar. Kalau Python tersedia di mesin, `.sh` dan `.ps1` menyerahkan pekerjaan ke `install.py` supaya kamu dapat menu yang sama.
 
 | Platform | Skrip | Butuh |
 |---|---|---|
 | Windows | `tools/install.ps1` | PowerShell 5.1 (bawaan Windows 10+) |
 | macOS / Linux / WSL / Git Bash | `tools/install.sh` | `sh` + salah satu: `python3`, `jq`, `node` |
 | Semua | `tools/install.py` | Python 3.11+ |
-
-Ketiganya berperilaku sama: cadangan dulu, idempoten, `--remove`, `--print`,
-`--dry-run`, dan menolak config berkomentar.
-
-`install.py` sendiri mencatat versi ke `skills-manifest.json` sehingga
-`tools/update.py` bisa mendeteksi pembaruan. Skrip `.sh` dan `.ps1` hanya
-memasang; jalankan `python tools/update.py --record` sekali setelahnya bila
-ingin deteksi pembaruan.
 
 ### Sudah clone repo — pakai folder lokal
 
@@ -74,38 +93,23 @@ python tools/install.py --source /opt/skills
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "skills": ["https://<user>.github.io/<repo>/skills/"]
+  "skills": ["https://kevinantoniowiyonolauw.github.io/SKILLS/skills/"]
 }
 ```
 
-Katalog HTTP: OpenCode mengunduh `index.json`, lalu setiap berkas per skill
-ke cache-nya. Tidak ada folder yang harus dipelihara pengguna. Versi di
-`index.json` berubah otomatis saat isi skill berubah, jadi cache ikut
-di-refresh.
-
-### Kelola pemasangan
-
-```bash
-python tools/install.py --print          # lihat cuplikan, jangan tulis
-python tools/install.py --dry-run        # simulasi
-python tools/install.py --remove         # cabut entri
-```
-
-Installer **menolak** menyunting config yang memuat komentar — menulis
-ulang JSON akan menghapus komentar pengguna. Dalam kasus itu ia mencetak
-cuplikan untuk ditempel manual.
-
-Setelah terpasang, jalankan `/reload` di OpenCode (config juga dimuat ulang
-otomatis saat berkas disimpan).
+Katalog HTTP: agen mengunduh `index.json`, lalu setiap berkas per skill ke cache-nya. Tidak ada folder yang harus dipelihara. Setelah terpasang, jalankan `/reload` (config juga dimuat ulang otomatis saat berkas disimpan).
 
 ### Ke mana berkas pergi
 
 | Mode | Lokasi |
 |---|---|
-| `--url` katalog | cache OpenCode, dikelola otomatis |
+| `--url` katalog | cache agen, dikelola otomatis |
 | `--source` / lokal | folder yang ditunjuk, dibaca langsung |
 | Config global | `~/.config/opencode/opencode.json` (atau `$XDG_CONFIG_HOME`) |
 | Config proyek | `./opencode.json` atau `./.opencode/opencode.json` |
+| Catatan versi | `skills-manifest.json`, di folder yang sama dengan config |
+
+Installer **menolak** menyunting config yang memuat komentar — menulis ulang JSON akan menghapus komentar pengguna. Dalam kasus itu ia mencetak cuplikan untuk ditempel manual.
 
 ## Pakai
 
@@ -119,76 +123,11 @@ Panggil dengan `@` diikuti ID skill:
 @review-naskah nilai naskah ini seperti reviewer jurnal
 ```
 
-ID skill = **nama folder**, bukan `name` di frontmatter. Peka huruf
-besar-kecil.
+ID skill = **nama folder**, bukan `name` di frontmatter. Peka huruf besar-kecil. Atau sebutkan namanya dalam kalimat biasa — skill dengan `description` yang jelas akan dicocokkan otomatis.
 
-Atau sebutkan namanya dalam kalimat biasa — skill dengan `description`
-yang jelas akan dicocokkan otomatis.
+## Kelola pemasangan
 
-## Tambah skill baru
-
-```bash
-python tools/new_skill.py naskah-inggris
-```
-
-Menghasilkan `skills/naskah-inggris/` dengan `SKILL.md` bertemplat dan
-subfolder `references/`, `scripts/`. Isi `description`-nya — skill tanpa
-description tidak akan diiklankan ke model. Templat sudah memuat
-`version: 0.1.0`.
-
-Lalu perbarui indeks:
-
-```bash
-python tools/build_index.py
-```
-
-## Versi
-
-Setiap skill punya `version` semver di frontmatter `SKILL.md`.
-
-```yaml
----
-name: Nulis ID
-version: 1.2.0
-description: ...
----
-```
-
-`index.json` menggabungkannya dengan hash isi:
-
-```json
-{ "name": "nulis-id", "version": "1.2.0+a3f9c2b1d4e5", "files": ["..."] }
-```
-
-Kenapa digabung: OpenCode memakai `version` untuk memutuskan kapan cache
-perlu disegarkan. Kalau hanya semver, lupa menaikkan versi berarti pengguna
-tetap memakai berkas lama. Dengan hash di belakangnya, **perubahan isi
-selalu menyegarkan cache**, sedangkan semver tetap terbaca manusia.
-
-### Aturan menaikkan
-
-| Perubahan | Naikkan |
-|---|---|
-| Typo, contoh, dokumentasi | `patch` |
-| Aturan/berkas baru, tetap kompatibel | `minor` |
-| Kode aturan berubah arti, format berkas berubah, nama skill berubah | `major` |
-
-```bash
-python tools/version.py list
-python tools/version.py bump nulis-id patch
-python tools/version.py bump nulis-id minor --note "aturan ID083"
-python tools/version.py set nulis-id 2.0.0
-python tools/version.py check          # exit 2 bila ada versi tak sah
-python tools/build_index.py            # selalu setelah bump
-```
-
-`--note` menulis entri ke `skills/<id>/CHANGELOG.md`.
-
-## Perbarui
-
-Tidak ada cron, tidak ada daemon. Jalankan **perintah pemasangan yang sama
-sekali lagi** — installer mendeteksi bahwa skill sudah terpasang, lalu
-menampilkan status dan menu.
+Jalankan **perintah pemasangan yang sama sekali lagi**. Installer mendeteksi bahwa skill sudah terpasang, lalu menampilkan status dan menu:
 
 ```
 $ python tools/install.py
@@ -219,12 +158,7 @@ sumber   : G:/Project/SKILLS/skills
 | **3. Perbaiki** | Bangun ulang `index.json` dari disk, segarkan catatan, pull bila tertinggal. **Tidak** membuang perubahan lokal — hanya dilaporkan |
 | **4. Cabut** | Hapus entri dari config dan catatan, dengan konfirmasi |
 
-Non-interaktif (dipipe, CI, `irm | iex`) tetap dapat ringkasan status dan
-daftar perintah, tanpa menggantung menunggu input.
-
-Kalau Python tidak tersedia, `install.sh` dan `install.ps1` tetap bisa
-memasang. Menjalankan ulang keduanya akan memberi tahu bahwa sudah
-terpasang. Menu lengkap hanya ada di `install.py`.
+Non-interaktif (dipipe, CI, `irm | iex`) tetap dapat ringkasan status dan daftar perintah, tanpa menggantung menunggu input.
 
 ### Tanpa menu — perintah langsung
 
@@ -236,125 +170,81 @@ python tools/verify.py --all --repair
 python tools/install.py --remove
 ```
 
-Contoh keluaran `--check`:
-
-```
-sumber: ~/code/skills/skills
-        repo tertinggal 3 commit
-  SKILL          TERPASANG            TERSEDIA             STATUS
-  nulis-id       1.0.0+a3f9c2b1d4e5   1.1.0+77b0c9e1a2f3   versi 1.0.0 -> 1.1.0
-  review-naskah  1.0.0+71324fecd0a9   1.0.0+71324fecd0a9   terkini
-```
-
-Cara kerjanya berbeda menurut jenis sumber:
+Cara kerja berbeda menurut jenis sumber:
 
 | Sumber | Deteksi | Terapkan |
 |---|---|---|
 | Folder lokal (git clone) | `git fetch`, laporkan commit tertinggal + beda versi | `git pull --ff-only`, bangun ulang `index.json`, catat |
-| Katalog HTTP | unduh `index.json`, bandingkan versi | tidak ada yang bisa ditarik — OpenCode mengunduh sendiri; jalankan `/reload` |
+| Katalog HTTP | unduh `index.json`, bandingkan versi | tidak ada yang bisa ditarik — agen mengunduh sendiri; jalankan `/reload` |
 
-`git pull` memakai `--ff-only`: bila repo kotor atau bercabang, pull ditolak
-dan **tidak ada yang diubah**. Lebih baik gagal jelas daripada mencampur
-perubahan.
+`git pull` memakai `--ff-only`: bila repo kotor atau bercabang, pull ditolak dan **tidak ada yang diubah**. Lebih baik gagal jelas daripada mencampur perubahan.
 
 ### Kalau berkasnya rusak
 
-`verify.py` menghitung ulang hash setiap berkas dan membandingkannya dengan
-`index.json`. Yang terdeteksi:
+`verify.py` menghitung ulang hash setiap berkas dan membandingkannya dengan `index.json`. Yang terdeteksi: berkas hilang, isi berubah, berkas di disk yang belum masuk index, dan `SKILL.md` hilang.
 
-- berkas hilang
-- isi berubah (hash beda)
-- berkas di disk yang belum masuk index
-- `SKILL.md` hilang
+`--repair` membangun ulang index dari keadaan disk. Berkas yang isinya berbeda **dilaporkan, bukan ditimpa** — menghapus pekerjaan orang bukan urusan alat pemeriksa.
 
-`--repair` membangun ulang index dari keadaan disk. Berkas yang isinya
-berbeda **dilaporkan, bukan ditimpa** — menghapus pekerjaan orang bukan
-urusan alat pemeriksa.
+Hash dinormalisasi ke LF sebelum dihitung, jadi CRLF di Windows dan LF di Linux menghasilkan hash yang sama. Urutan berkas juga dipatok ke path POSIX — tanpa keduanya, setiap `git checkout` akan memunculkan "isi berubah" palsu dan CI gagal di platform yang berbeda.
 
-Hash dinormalisasi ke LF sebelum dihitung, jadi CRLF di Windows dan LF di
-Linux menghasilkan hash yang sama. Tanpa itu, setiap `git checkout` akan
-memunculkan "isi berubah" palsu.
+## Versi
 
-## Struktur
+Setiap skill punya `version` semver di frontmatter `SKILL.md`.
 
-```
-.
-├── .github/workflows/
-│   └── pages.yml           ← terbitkan skills/ sebagai katalog HTTP
-├── skills/
-│   ├── index.json          ← katalog, digenerate
-│   ├── nulis-id/
-│   │   ├── SKILL.md        ← wajib
-│   │   ├── references/
-│   │   ├── overlay/
-│   │   └── scripts/
-│   └── review-naskah/
-│       └── SKILL.md
-├── tools/
-│   ├── build_index.py      ← regenerate index.json
-│   ├── new_skill.py        ← scaffolder skill baru
-│   ├── install.py          ← pasang (lintas platform, Python)
-│   ├── install.sh          ← pasang di macOS/Linux/WSL
-│   ├── install.ps1         ← pasang di Windows PowerShell
-│   ├── version.py          ← lihat & naikkan versi
-│   ├── update.py           ← deteksi & terapkan pembaruan
-│   └── verify.py           ← periksa keutuhan & perbaiki
-├── evals/                  ← pasangan manusia vs mesin
-├── tests/                  ← uji regresi
-├── docs/DESIGN.md          ← keputusan desain + alasan
-├── LICENSE
-└── README.md
+```yaml
+---
+name: Nulis ID
+version: 1.2.0
+description: ...
+---
 ```
 
-## Menerbitkan
+`index.json` menggabungkannya dengan hash isi:
 
-Supaya orang lain bisa memasang tanpa clone:
-
-1. Push repo ke GitHub, branch `main`
-2. **Settings → Pages → Source: GitHub Actions**
-3. Push apa pun — workflow `.github/workflows/pages.yml` menguji, memeriksa
-   `index.json` sinkron, lalu menerbitkan isi `skills/`
-
-URL katalog jadi:
-
-```
-https://<user>.github.io/<repo>/skills/
+```json
+{ "name": "nulis-id", "version": "1.2.0+a3f9c2b1d4e5", "files": ["..."] }
 ```
 
-Workflow sengaja gagal bila `index.json` basi atau ada uji yang tidak lulus.
-Katalog yang rusak tidak akan pernah terbit.
+Kenapa digabung: agen memakai `version` untuk memutuskan kapan cache perlu disegarkan. Kalau hanya semver, lupa menaikkan versi berarti pengguna tetap memakai berkas lama. Dengan hash di belakangnya, **perubahan isi selalu menyegarkan cache**, sedangkan semver tetap terbaca manusia.
 
-## Aturan penulisan skill
+### Aturan menaikkan
+
+| Perubahan | Naikkan |
+|---|---|
+| Typo, contoh, dokumentasi | `patch` |
+| Aturan/berkas baru, tetap kompatibel | `minor` |
+| Kode aturan berubah arti, format berkas berubah, nama skill berubah | `major` |
+
+```bash
+python tools/version.py list
+python tools/version.py bump nulis-id patch
+python tools/version.py bump nulis-id minor --note "aturan ID083"
+python tools/version.py set nulis-id 2.0.0
+python tools/version.py check          # exit 2 bila ada versi tak sah
+python tools/build_index.py            # selalu setelah bump
+```
+
+`--note` menulis entri ke `skills/<id>/CHANGELOG.md`.
+
+## Tambah skill baru
+
+```bash
+python tools/new_skill.py naskah-inggris
+python tools/build_index.py
+```
+
+Menghasilkan `skills/naskah-inggris/` dengan `SKILL.md` bertemplat dan subfolder `references/`, `scripts/`. Isi `description`-nya — skill tanpa description tidak akan diiklankan ke model.
 
 Empat hal yang menentukan apakah skill berguna atau cuma prompt panjang:
 
-**1. `description` adalah satu-satunya bagian yang menentukan pemanggilan
-otomatis.** Isi dengan pemicu konkret dalam bahasa yang dipakai pengguna,
-bukan ringkasan akademik. Sebut juga kapan skill **tidak** dipakai.
+1. **`description` adalah satu-satunya bagian yang menentukan pemanggilan otomatis.** Isi dengan pemicu konkret dalam bahasa yang dipakai pengguna, bukan ringkasan akademik. Sebut juga kapan skill **tidak** dipakai.
+2. **Path di dalam skill relatif terhadap folder `SKILL.md`.** Jangan menulis path absolut mesin sendiri — skill jadi tidak portabel.
+3. **Skill menyuntik instruksi, bukan kemampuan.** Kalau butuh menjalankan skrip, sebut path-nya dan pastikan host punya shell.
+4. **Nol dependensi lebih baik.** `nulis-id` hanya memakai pustaka standar Python. Itu membuatnya jalan di mesin mana pun tanpa `pip install`.
 
-**2. Path di dalam skill relatif terhadap folder `SKILL.md`.** Jangan
-menulis path absolut mesin sendiri — skill jadi tidak portabel.
+### Kalau koleksi membesar
 
-**3. Skill menyuntik instruksi, bukan kemampuan.** Kalau butuh menjalankan
-skrip, sebut path-nya dan pastikan host punya shell. Jangan menganggap
-skrip jalan sendiri.
-
-**4. Nol dependensi lebih baik.** `nulis-id` hanya memakai pustaka standar
-Python. Itu membuatnya jalan di mesin mana pun tanpa `pip install`.
-
-## Aturan yang tidak bisa ditawar
-
-- **Tidak mengarang.** Kalau sumber tidak ada, tandai tidak terverifikasi.
-- **Tidak menulis ulang lebih dari yang diminta.** Satu paragraf diminta,
-  satu paragraf disentuh.
-- **Membedakan temuan dari selera.** Review tanpa nomor baris bukan review.
-
-## Kalau koleksi membesar
-
-Dengan banyak skill, setiap langkah model membaca daftar ID dan deskripsi
-semua skill. Puluhan skill mulai memakan konteks dan mengaburkan pemilihan.
-
-Sembunyikan yang jarang dipakai dari daftar otomatis:
+Dengan banyak skill, setiap langkah model membaca daftar ID dan deskripsi semuanya. Puluhan skill mulai memakan konteks dan mengaburkan pemilihan. Sembunyikan yang jarang dipakai:
 
 ```yaml
 ---
@@ -365,9 +255,22 @@ metadata:
 ---
 ```
 
-Skill tetap terdaftar dan tetap bisa dipanggil dengan `@id`, hanya tidak
-diiklankan ke model. Pakai untuk skill yang dipanggil secara sengaja,
-bukan yang perlu ditemukan otomatis.
+Skill tetap terdaftar dan tetap bisa dipanggil dengan `@id`, hanya tidak diiklankan ke model.
+
+## Eval
+
+`evals/` berisi pasangan manusia vs mesin untuk tiga topik — abstrak, metode, pembahasan. `evals/score.py` menjalankan pemindai slop pada keduanya dan memeriksa bahwa angka mesin memang lebih tinggi.
+
+```
+PASANGAN            SLOP mns   mesin       Δ   UNVER    ERR  HASIL
+01-abstrak              10.1   100.0   +89.9   2/5     0/0   OK
+02-metode                8.8    59.8   +51.0   1/3     0/0   OK
+03-pembahasan           16.2   100.0   +83.8   5/5     0/1   OK
+
+  9/9 cek lolos (100%)
+```
+
+Kalau suatu saat aturan dilonggarkan sampai mesin tidak lagi terpisah dari manusia, eval ini gagal dan itu terlihat.
 
 ## Verifikasi setelah mengubah apa pun
 
@@ -379,11 +282,75 @@ python -m unittest discover -s tests -p "test_*.py"
 python evals/score.py
 ```
 
-`build_index.py --check` mengembalikan exit 2 kalau ada skill baru atau
-berkas berubah tanpa indeks diperbarui. Keduanya sudah dipasang sebagai
-pre-commit hook (`.githooks/pre-commit`) dan dijalankan di CI sebelum
-menerbitkan.
+`build_index.py --check` mengembalikan exit 2 kalau ada skill baru atau berkas berubah tanpa indeks diperbarui. Pemeriksaan indeks dan uji sudah dipasang sebagai pre-commit hook (`.githooks/pre-commit`) dan dijalankan di CI sebelum menerbitkan.
+
+## Struktur
+
+```
+.
+├── .github/workflows/
+│   └── pages.yml           ← uji, periksa index, terbitkan katalog
+├── skills/
+│   ├── index.json          ← katalog, digenerate
+│   ├── nulis-id/
+│   │   ├── SKILL.md        ← wajib
+│   │   ├── references/     ← rujukan per bagian + EYD V
+│   │   ├── overlay/        ← jalur publikasi
+│   │   └── scripts/        ← lint, slop scan, gerbang klaim
+│   └── review-naskah/
+│       └── SKILL.md
+├── tools/
+│   ├── build_index.py      ← regenerate index.json
+│   ├── new_skill.py        ← scaffolder skill baru
+│   ├── install.py          ← pasang (lintas platform, Python)
+│   ├── install.sh          ← pasang di macOS/Linux/WSL
+│   ├── install.ps1         ← pasang di Windows PowerShell
+│   ├── version.py          ← lihat & naikkan versi
+│   ├── update.py           ← deteksi & terapkan pembaruan
+│   └── verify.py           ← periksa keutuhan & perbaiki
+├── evals/                  ← pasangan manusia vs mesin + penilai
+├── tests/                  ← 100 uji regresi
+├── assets/                 ← banner README
+├── docs/DESIGN.md          ← keputusan desain + alasan
+├── LICENSE
+└── README.md
+```
+
+## Menerbitkan
+
+Sudah terbit. Katalog hidup di:
+
+```
+https://kevinantoniowiyonolauw.github.io/SKILLS/skills/
+```
+
+Workflow `.github/workflows/pages.yml` menguji, memeriksa `index.json` sinkron, memeriksa semver, lalu menerbitkan isi repo. Pages memakai `build_type: workflow` dan `enablement: true`, jadi repo hasil fork tidak gagal di langkah `configure-pages`.
+
+Workflow sengaja gagal bila `index.json` basi atau ada uji yang tidak lulus. Katalog yang rusak tidak akan pernah terbit.
+
+## FAQ
+
+**Apakah skill ini butuh internet saat dipakai?**
+Tidak, setelah terpasang. Kalau memakai katalog HTTP, hanya pemasangan dan pembaruan yang menyentuh jaringan.
+
+**Kenapa `review-naskah` cuma satu berkas?**
+Karena tugasnya menilai, bukan mengubah. Alat yang boleh mengedit cenderung mulai mengedit. Pemisahan itu disengaja.
+
+**Apakah `nulis-id` bisa dipakai untuk bahasa Inggris?**
+Ada `references/en/register-and-voice.md` untuk register dan voice, tapi inti aturannya EYD V — bahasa Indonesia. Untuk naskah Inggris, yang relevan hanya bagian register.
+
+**Bagaimana kalau installer mengubah `opencode.json` saya?**
+Installer selalu membuat cadangan lebih dulu, hanya menambah satu entri di `skills`, dan tidak menyentuh setelan lain. `--print` menunjukkan cuplikan tanpa menulis, `--dry-run` mensimulasikan, `--remove` mencabut.
+
+**Kenapa versinya ada `+hash` di belakang?**
+Supaya cache agen ikut segar saat isi berubah, meski kamu lupa menaikkan semver. Semver tetap terbaca manusia.
+
+## Aturan yang tidak bisa ditawar
+
+- **Tidak mengarang.** Kalau sumber tidak ada, tandai tidak terverifikasi.
+- **Tidak menulis ulang lebih dari yang diminta.** Satu paragraf diminta, satu paragraf disentuh.
+- **Membedakan temuan dari selera.** Review tanpa nomor baris bukan review.
 
 ## Lisensi
 
-MIT. Lihat [LICENSE](LICENSE).
+MIT — lihat [LICENSE](LICENSE). Copyright (c) 2026 Manuel.
