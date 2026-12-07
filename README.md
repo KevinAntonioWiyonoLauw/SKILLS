@@ -18,18 +18,48 @@ Tidak butuh drive, path, atau username tertentu. Pilih satu.
 
 ### Untuk pengguna biasa — satu perintah, dari internet
 
-```bash
-python tools/install.py --url https://<user>.github.io/<repo>/skills/
+Windows (PowerShell 5.1+, tanpa Python):
+
+```powershell
+irm https://<user>.github.io/<repo>/tools/install.ps1 | iex
 ```
 
-Atau tanpa clone sama sekali:
+macOS / Linux / WSL / Git Bash (tanpa Python; memakai `python3`, `jq`, atau
+`node` mana pun yang ada):
+
+```bash
+curl -fsSL https://<user>.github.io/<repo>/tools/install.sh | sh -s -- --url https://<user>.github.io/<repo>/skills/
+```
+
+Butuh Python (lebih lengkap, termasuk pencatatan versi untuk deteksi
+pembaruan):
 
 ```bash
 curl -fsSL https://<user>.github.io/<repo>/tools/install.py | python - --url https://<user>.github.io/<repo>/skills/
 ```
 
+Atau jalankan dari salinan lokal:
+
+```bash
+python tools/install.py --url https://<user>.github.io/<repo>/skills/
+```
+
 Installer menulis satu entri ke `opencode.json`, setelah membuat cadangan.
 Tidak menyentuh setelan lain.
+
+| Platform | Skrip | Butuh |
+|---|---|---|
+| Windows | `tools/install.ps1` | PowerShell 5.1 (bawaan Windows 10+) |
+| macOS / Linux / WSL / Git Bash | `tools/install.sh` | `sh` + salah satu: `python3`, `jq`, `node` |
+| Semua | `tools/install.py` | Python 3.11+ |
+
+Ketiganya berperilaku sama: cadangan dulu, idempoten, `--remove`, `--print`,
+`--dry-run`, dan menolak config berkomentar.
+
+`install.py` sendiri mencatat versi ke `skills-manifest.json` sehingga
+`tools/update.py` bisa mendeteksi pembaruan. Skrip `.sh` dan `.ps1` hanya
+memasang; jalankan `python tools/update.py --record` sekali setelahnya bila
+ingin deteksi pembaruan.
 
 ### Sudah clone repo — pakai folder lokal
 
@@ -103,13 +133,102 @@ python tools/new_skill.py naskah-inggris
 
 Menghasilkan `skills/naskah-inggris/` dengan `SKILL.md` bertemplat dan
 subfolder `references/`, `scripts/`. Isi `description`-nya — skill tanpa
-description tidak akan diiklankan ke model.
+description tidak akan diiklankan ke model. Templat sudah memuat
+`version: 0.1.0`.
 
 Lalu perbarui indeks:
 
 ```bash
 python tools/build_index.py
 ```
+
+## Versi
+
+Setiap skill punya `version` semver di frontmatter `SKILL.md`.
+
+```yaml
+---
+name: Nulis ID
+version: 1.2.0
+description: ...
+---
+```
+
+`index.json` menggabungkannya dengan hash isi:
+
+```json
+{ "name": "nulis-id", "version": "1.2.0+a3f9c2b1d4e5", "files": ["..."] }
+```
+
+Kenapa digabung: OpenCode memakai `version` untuk memutuskan kapan cache
+perlu disegarkan. Kalau hanya semver, lupa menaikkan versi berarti pengguna
+tetap memakai berkas lama. Dengan hash di belakangnya, **perubahan isi
+selalu menyegarkan cache**, sedangkan semver tetap terbaca manusia.
+
+### Aturan menaikkan
+
+| Perubahan | Naikkan |
+|---|---|
+| Typo, contoh, dokumentasi | `patch` |
+| Aturan/berkas baru, tetap kompatibel | `minor` |
+| Kode aturan berubah arti, format berkas berubah, nama skill berubah | `major` |
+
+```bash
+python tools/version.py list
+python tools/version.py bump nulis-id patch
+python tools/version.py bump nulis-id minor --note "aturan ID083"
+python tools/version.py set nulis-id 2.0.0
+python tools/version.py check          # exit 2 bila ada versi tak sah
+python tools/build_index.py            # selalu setelah bump
+```
+
+`--note` menulis entri ke `skills/<id>/CHANGELOG.md`.
+
+## Perbarui
+
+Saat memasang, installer mencatat versi ke `skills-manifest.json` di
+sebelah `opencode.json`. Dari catatan itu pembaruan bisa dideteksi.
+
+```bash
+python tools/update.py --check     # ada pembaruan? exit 2 bila ada
+python tools/update.py             # laporan saja
+python tools/update.py --apply     # tarik & terapkan
+python tools/update.py --record    # segarkan catatan
+python tools/update.py --json
+```
+
+Contoh keluaran:
+
+```
+sumber: ~/code/skills/skills
+        repo tertinggal 3 commit
+  SKILL          TERPASANG            TERSEDIA             STATUS
+  nulis-id       1.0.0+a3f9c2b1d4e5   1.1.0+77b0c9e1a2f3   versi 1.0.0 -> 1.1.0
+  review-naskah  1.0.0+71324fecd0a9   1.0.0+71324fecd0a9   terkini
+```
+
+Cara kerjanya berbeda menurut jenis sumber:
+
+| Sumber | `--check` | `--apply` |
+|---|---|---|
+| Folder lokal (git clone) | `git fetch`, laporkan commit tertinggal + beda versi | `git pull --ff-only`, lalu bangun ulang `index.json`, lalu catat |
+| Katalog HTTP | unduh `index.json`, bandingkan versi | tidak ada yang bisa ditarik — OpenCode mengunduh sendiri; jalankan `/reload` |
+
+`git pull` memakai `--ff-only`: bila repo kotor atau bercabang, pull ditolak
+dan **tidak ada yang diubah**. Lebih baik gagal jelas daripada mencampur
+perubahan.
+
+### Otomatis berkala
+
+`--check` mengembalikan exit 2 saat ada pembaruan, jadi bisa dipasang di
+cron atau hook:
+
+```bash
+# tiap hari, lapor ke berkas
+0 8 * * * cd ~/code/skills && python tools/update.py --check >> ~/.skills-update.log 2>&1
+```
+
+Atau pre-commit di repo lain, agar skill selalu mutakhir sebelum bekerja.
 
 ## Struktur
 
@@ -129,7 +248,11 @@ python tools/build_index.py
 ├── tools/
 │   ├── build_index.py      ← regenerate index.json
 │   ├── new_skill.py        ← scaffolder skill baru
-│   └── install.py          ← pasang ke OpenCode, lintas mesin
+│   ├── install.py          ← pasang (lintas platform, Python)
+│   ├── install.sh          ← pasang di macOS/Linux/WSL
+│   ├── install.ps1         ← pasang di Windows PowerShell
+│   ├── version.py          ← lihat & naikkan versi
+│   └── update.py           ← deteksi & terapkan pembaruan
 ├── evals/                  ← pasangan manusia vs mesin
 ├── tests/                  ← uji regresi
 ├── docs/DESIGN.md          ← keputusan desain + alasan
@@ -204,12 +327,15 @@ bukan yang perlu ditemukan otomatis.
 
 ```bash
 python tools/build_index.py --check     # index.json sinkron?
+python tools/version.py check           # semver semua skill sah?
 python -m unittest discover -s tests -p "test_*.py"
 python evals/score.py
 ```
 
 `build_index.py --check` mengembalikan exit 2 kalau ada skill baru atau
-berkas berubah tanpa indeks diperbarui. Cocok dipasang sebagai pre-commit.
+berkas berubah tanpa indeks diperbarui. Keduanya sudah dipasang sebagai
+pre-commit hook (`.githooks/pre-commit`) dan dijalankan di CI sebelum
+menerbitkan.
 
 ## Lisensi
 

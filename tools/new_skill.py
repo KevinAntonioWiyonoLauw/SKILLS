@@ -23,6 +23,7 @@ ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 TEMPLATE = """---
 name: {name}
+version: 0.1.0
 description: >
   TODO: satu-dua kalimat tentang apa skill ini dan KAPAN dipakai. Sebut
   pemicu konkret dalam bahasa yang dipakai pengguna. Skill tanpa description

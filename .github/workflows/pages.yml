@@ -35,6 +35,9 @@ jobs:
       - name: Pastikan index.json sinkron
         run: python tools/build_index.py --check
 
+      - name: Pastikan versi sah
+        run: python tools/version.py check
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

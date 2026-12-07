@@ -67,8 +67,10 @@ def compare(recorded: dict[str, str],
     return rows
 
 
-def render(rows: list[dict], source: str) -> str:
+def render(rows: list[dict], source: str, repo_note: str = "") -> str:
     out = [f"sumber: {source}"]
+    if repo_note:
+        out.append(f"        {repo_note}")
     if not rows:
         out.append("  (tidak ada skill tercatat maupun tersedia)")
         return "\n".join(out)
@@ -79,7 +81,49 @@ def render(rows: list[dict], source: str) -> str:
         out.append(f"  {r['skill']:<{width}}  "
                    f"{r['recorded'] or '-':<20} "
                    f"{r['available'] or '-':<20} {r['status']}")
+    if "tertinggal" in repo_note:
+        out.append("")
+        out.append("  Catatan: ada commit baru yang belum di-pull. Kolom "
+                   "TERSEDIA masih")
+        out.append("  mencerminkan salinan lokal. Jalankan --apply untuk "
+                   "menariknya.")
     return "\n".join(out)
+
+
+def git_fetch(source: str) -> tuple[bool, str]:
+    """git fetch (tidak mengubah working tree) untuk melihat commit baru."""
+    repo = Path(source).parent
+    if not (repo / ".git").exists():
+        return False, "bukan repo git"
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(repo), "fetch", "--quiet", "--prune"],
+            capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"git fetch gagal: {exc}"
+    if res.returncode != 0:
+        detail = (res.stderr or res.stdout).strip().splitlines()
+        return False, detail[0] if detail else "git fetch ditolak"
+    return True, ""
+
+
+def git_behind(source: str) -> tuple[int | None, str]:
+    """Berapa commit lokal tertinggal dari upstream."""
+    repo = Path(source).parent
+    if not (repo / ".git").exists():
+        return None, "bukan repo git"
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(repo), "rev-list", "--count", "HEAD..@{u}"],
+            capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return None, f"git gagal: {exc}"
+    if res.returncode != 0:
+        return None, "tidak ada upstream terpasang"
+    try:
+        return int(res.stdout.strip()), ""
+    except ValueError:
+        return None, "output git tidak terbaca"
 
 
 def git_pull(source: str) -> tuple[bool, str]:
@@ -165,6 +209,27 @@ def main(argv=None) -> int:
     any_update = False
 
     for source in sources:
+        repo_note = ""
+        behind: int | None = None
+
+        # Untuk sumber lokal, cek dulu apakah repo tertinggal dari upstream.
+        # --check tidak boleh mengubah working tree, jadi hanya fetch.
+        if not source.startswith(("http://", "https://")):
+            if args.apply:
+                pass  # pull dilakukan di blok --apply di bawah
+            else:
+                fetched, fetch_msg = git_fetch(source)
+                if fetched:
+                    behind, behind_msg = git_behind(source)
+                    if behind:
+                        repo_note = f"repo tertinggal {behind} commit"
+                    elif behind == 0:
+                        repo_note = "repo terkini"
+                    else:
+                        repo_note = behind_msg
+                else:
+                    repo_note = fetch_msg
+
         index = _manifest.index_of(source)
         available = _manifest.versions_of(index)
         recorded = data["sources"][source].get("skills", {})
@@ -192,8 +257,9 @@ def main(argv=None) -> int:
                     _manifest.index_of(source))
 
         rows = compare(recorded, available)
-        report.append({"source": source, "rows": rows})
-        if any(r["changed"] for r in rows):
+        report.append({"source": source, "rows": rows,
+                       "repo": repo_note, "behind": behind})
+        if any(r["changed"] for r in rows) or (behind or 0) > 0:
             any_update = True
 
         if args.apply:
@@ -215,7 +281,7 @@ def main(argv=None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         for block in report:
-            print(render(block["rows"], block["source"]))
+            print(render(block["rows"], block["source"], block.get("repo", "")))
             print()
 
     if any_update:
