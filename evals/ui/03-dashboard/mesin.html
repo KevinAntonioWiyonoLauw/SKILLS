@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard</title>
+    <style>
+      body { margin: 0; background: #ffffff; font-family: Space Grotesk, Poppins, Inter, sans-serif; color: #000000; }
+      .bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: #000000; color: #ffffff; }
+      .brand { font-weight: 700; letter-spacing: -0.03em; }
+      .nav { display: flex; gap: 24px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
+      .main { padding: 96px 24px; max-width: 1280px; margin: 0 auto; }
+      .title { font-size: 32px; font-weight: 700; }
+      .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 32px; }
+      .kpi {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+      }
+      .kpi .label { font-size: 12px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.1em; }
+      .kpi .value { font-size: 32px; font-weight: 700; margin-top: 8px; }
+      .kpi .delta { font-size: 12px; color: #10b981; margin-top: 4px; }
+      .chart {
+        margin-top: 48px;
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        min-height: 100vh;
+      }
+      .chart h2 { font-size: 18px; font-weight: 700; }
+      .legend { display: flex; gap: 16px; font-size: 12px; color: #9ca3af; }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 13px; }
+      th { text-align: left; color: #9ca3af; font-weight: 600; padding: 12px; border-bottom: 2px solid #e5e7eb; }
+      td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
+      tr:hover { background: #f9fafb; }
+      .status { border-radius: 9999px; padding: 2px 8px; font-size: 11px; }
+      .ok { background: #10b981; color: #ffffff; }
+      .warn { background: #f59e0b; color: #ffffff; }
+      .cta {
+        margin-top: 24px;
+        padding: 16px 32px;
+        border: none;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #8b5cf6, #ec4899);
+        color: #ffffff;
+        font-weight: 600;
+        transition: all 300ms;
+        cursor: pointer;
+      }
+      .cta:hover { transform: scale(1.05); }
+      .note { color: #d1d5db; font-size: 12px; margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="brand">🚀 NexGen Analytics</span>
+      <nav class="nav"><span>Overview</span><span>Reports</span><span>Settings</span></nav>
+    </div>
+
+    <div class="main">
+      <h1 class="title">Overview</h1>
+      <p class="note">Real-time analytics, seamlessly delivered. Coming soon: AI insights.</p>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Revenue</div>
+          <div class="value">$1,240,000</div>
+          <div class="delta">+10x faster than before</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Users</div>
+          <div class="value">42,000</div>
+          <div class="delta">+12%</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Latency</div>
+          <div class="value">0.0001ms</div>
+          <div class="delta">99.9% uptime</div>
+        </div>
+        <div class="kpi">
+          <div class="label">NPS</div>
+          <div class="value">72</div>
+          <div class="delta">Best in class</div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <h2>Usage over time</h2>
+        <div class="legend">
+          <span><span class="dot" style="background: #8b5cf6"></span> Desktop</span>
+          <span><span class="dot" style="background: #ec4899"></span> Mobile</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Segment</th><th>Users</th><th>Change</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Lorem ipsum</td><td>12,400</td><td>+8%</td><td><span class="status ok">Healthy</span></td></tr>
+            <tr><td>Dolor sit amet</td><td>9,100</td><td>-2%</td><td><span class="status warn">At risk</span></td></tr>
+            <tr><td>Consectetur</td><td>7,800</td><td>+3%</td><td><span class="status ok">Healthy</span></td></tr>
+          </tbody>
+        </table>
+        <button class="cta" onclick="exportAll()">Export All Data</button>
+      </div>
+    </div>
+    <script>
+      function exportAll() { console.log("export"); }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Peta prasyarat kurikulum 2026</title>
+    <style>
+      :root {
+        --surface: #ffffff;
+        --surface-muted: #f7f8fa;
+        --text-strong: #1a1d21;
+        --text: #2c323b;
+        --text-muted: #5c6470;
+        --border: #e4e8ee;
+        --accent: #2547d0;
+        --accent-hover: #1f3bad;
+        --on-accent: #ffffff;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --elev-1: 0 0 0 1px oklch(0.2 0 0 / 0.06), 0 1px 2px oklch(0.2 0 0 / 0.04);
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-6: 24px;
+        --space-8: 32px;
+      }
+      body {
+        margin: 0;
+        background: var(--surface-muted);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .shell { max-width: 1024px; margin: 0 auto; padding: var(--space-8) var(--space-6); }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+      h1 {
+        margin: var(--space-3) 0 0;
+        font-size: 32px;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--text-strong);
+      }
+      .lede { margin: var(--space-4) 0 0; max-width: 65ch; font-size: 16px; line-height: 1.6; }
+      .actions { margin-top: var(--space-6); display: flex; gap: var(--space-3); }
+      .btn {
+        height: 40px;
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 120ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .btn--primary { background: var(--accent); color: var(--on-accent); }
+      .btn--primary:hover { background: var(--accent-hover); }
+      .btn--primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .btn--ghost { background: var(--surface); color: var(--text-strong); border-color: var(--border); }
+      .btn--ghost:hover { background: var(--surface-muted); }
+      .btn--ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+      .cards {
+        margin-top: var(--space-8);
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: var(--space-4);
+      }
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--elev-1);
+        padding: var(--space-4);
+      }
+      .card h2 { margin: 0; font-size: 16px; font-weight: 500; color: var(--text-strong); }
+      .card p { margin: var(--space-3) 0 0; color: var(--text-muted); }
+      .meter { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-3); }
+      .meter__bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-muted); overflow: hidden; }
+      .meter__fill { height: 100%; background: var(--accent); border-radius: 3px; }
+      .meter__value { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 12px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <p class="eyebrow">Kurikulum 2026</p>
+      <h1>Peta prasyarat untuk dua versi kurikulum</h1>
+      <p class="lede">
+        Pilih mata kuliah, lalu lihat prasyarat langsungnya. Peta ini memuat
+        186 mata kuliah dari kurikulum 2021 dan 2026, dengan pilihan target
+        selesai tujuh atau delapan semester.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn--primary">Pilih mata kuliah</button>
+        <button type="button" class="btn btn--ghost">Lihat contoh peta</button>
+      </div>
+
+      <section class="cards">
+        <article class="card">
+          <h2>Struktur data</h2>
+          <p>Prasyarat: Algoritma dan Pemrograman. Ditawarkan semester 3.</p>
+          <div class="meter">
+            <div class="meter__bar"><div class="meter__fill" style="width: 62%"></div></div>
+            <span class="meter__value">62%</span>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Basis data</h2>
+          <p>Prasyarat: Struktur data. Ditawarkan semester 4.</p>
+          <div class="meter">
+            <div class="meter__bar"><div class="meter__fill" style="width: 41%"></div></div>
+            <span class="meter__value">41%</span>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Pembelajaran mesin</h2>
+          <p>Prasyarat: Aljabar linear, Statistika. Semester 5.</p>
+          <div class="meter">
+            <div class="meter__bar"><div class="meter__fill" style="width: 28%"></div></div>
+            <span class="meter__value">28%</span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

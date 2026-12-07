@@ -15,9 +15,9 @@
 [Katalog](https://kevinantoniowiyonolauw.github.io/SKILLS/skills/index.json) · [Pasang](#pasang) · [Pakai](#pakai) · [Kelola](#kelola-pemasangan) · [Versi](#versi) · [Eval](#eval) · [FAQ](#faq)
 
 [![pages](https://img.shields.io/github/actions/workflow/status/KevinAntonioWiyonoLauw/SKILLS/pages.yml?style=flat-square&label=pages&color=2ea043)](https://github.com/KevinAntonioWiyonoLauw/SKILLS/actions/workflows/pages.yml)
-[![tes](https://img.shields.io/badge/tes-100%20OK-2ea043?style=flat-square)](tests/)
+[![tes](https://img.shields.io/badge/tes-124%20OK-2ea043?style=flat-square)](tests/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](tools/)
-[![skill](https://img.shields.io/badge/skill-2-2563eb?style=flat-square)](skills/)
+[![skill](https://img.shields.io/badge/skill-5-2563eb?style=flat-square)](skills/)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
 </div>
@@ -30,14 +30,23 @@ Tidak ada server, tidak ada daemon, tidak ada `pip install`. Skill adalah markdo
 
 ## Apa yang dikejar
 
-Setiap pasangan di bawah ini satu topik, ditulis dua kali. Yang kiri karangan mesin, yang kanan tulisan manusia. Keduanya tinggal di [`evals/pairs/`](evals/pairs/) dan dipakai [`evals/score.py`](evals/score.py) untuk mengukur apakah pemindai benar-benar bisa membedakannya — bukan sebagai contoh keluaran skill.
+Setiap pasangan di bawah ini satu topik, ditulis dua kali. Yang kiri karangan mesin, yang kanan tulisan manusia. Semuanya tinggal di [`evals/`](evals/) dan dipakai `evals/score.py` serta `evals/score_ui.py` untuk mengukur apakah pemindai benar-benar bisa membedakannya — bukan sebagai contoh keluaran skill.
+
+**Teks.** [`evals/pairs/`](evals/pairs/)
 
 | **Abstrak gaya mesin** | **Abstrak yang bisa dipertahankan** |
 |:--|:--|
 | Dalam era digital yang terus berkembang pesat, sistem rekomendasi memainkan peran penting dalam meningkatkan pengalaman pengguna. Penting untuk dicatat bahwa personalisasi merupakan salah satu aspek krusial yang tidak dapat diabaikan. Hasil penelitian menunjukkan bahwa sistem yang dikembangkan berjalan dengan sangat baik dan memberikan performa yang memuaskan sesuai dengan harapan. | Eksperimen memakai data 18 bulan dari satu lokapasar elektronik Indonesia dengan 412.000 pengguna dan 96.000 produk. Pada pengguna dengan riwayat di bawah lima interaksi, hibrida mencatat presisi@10 sebesar 0,081, dibandingkan 0,034 pada kolaboratif. Selisihnya signifikan (uji Wilcoxon, p < 0,001, n = 4.200). Titik silang terjadi pada sekitar sebelas interaksi. |
 | Nol angka, nol klaim yang bisa diuji. Kalimatnya benar semua dan tidak mengatakan apa pun. | Setiap kalimat membawa angka, satuan, atau batas. Yang tidak terukur ditandai, bukan dikarang. |
 
-Skor pemindai saat ini: **9/9 cek lolos**, selisih skor mesin terhadap manusia antara **+51 dan +90** poin. Jalankan sendiri: `python evals/score.py`.
+**UI.** [`evals/ui/`](evals/ui/)
+
+| **Tombol & warna gaya mesin** | **Yang diputuskan** |
+|:--|:--|
+| `bg-gradient-to-r from-purple-500 to-pink-500` · `shadow-2xl` · `rounded-full` · `transition-all` · `text-gray-400` · hover `scale-105` tanpa `focus-visible` | `bg-[var(--accent)]` · `shadow-elev-1` (ring 1px + bayangan 12px) · `rounded-md` · `transition-colors` · `text-[var(--text-muted)]` (5.9:1) · hover mengubah permukaan, fokus punya cincin 2px |
+| Terlihat "modern" karena memakai semua efek yang tersedia. Tidak ada yang dipilih. | Terlihat tenang karena setiap nilai berasal dari skala yang sama. |
+
+Skor pemindai saat ini: teks **9/9 cek lolos** (selisih +51 sampai +90 poin), UI **9/9 cek lolos** (selisih +100 poin, versi manusia 0.0). Jalankan sendiri: `python evals/score.py` dan `python evals/score_ui.py`.
 
 ## Isi
 
@@ -45,8 +54,13 @@ Skor pemindai saat ini: **9/9 cek lolos**, selisih skor mesin terhadap manusia a
 |---|---|---|
 | [`nulis-id`](skills/nulis-id/SKILL.md) | Menulis, merevisi, dan memeriksa prosa akademik Indonesia — EYD V, laras masa kini, gerbang klaim | Skripsi, tesis, artikel SINTA, jurnal internasional |
 | [`review-naskah`](skills/review-naskah/SKILL.md) | Menilai naskah tanpa mengedit — four-pass review dengan temuan berlokasi | Simulasi reviewer, cek kelayakan sidang, kesiapan submit |
+| [`frontend-taste`](skills/frontend-taste/SKILL.md) | Menghentikan UI yang terbaca buatan mesin — arah desain, token, tipografi, ritme, state, kontras, microcopy, plus pemindai 40 pola | Landing page, dashboard, form, design system |
+| [`frontend-motion`](skills/frontend-motion/SKILL.md) | Gerak yang menjelaskan sesuatu — spring, stagger, layout, shared element, scroll, 3D perspective, anggaran performa | Animasi, transisi halaman, parallax, tilt |
+| [`ui-registry`](skills/ui-registry/SKILL.md) | Memasang komponen nyata alih-alih menulis ulang — shadcn CLI, Liquid Glass, ObsidianUI, atribusi MIT, resep glass CSS | Komponen siap pakai, efek visual, blok landing |
 
 `nulis-id` memuat 24 berkas: rujukan per bagian (pendahuluan, metode, hasil-pembahasan, simpulan, abstrak), checklist EYD V, katalog slop, overlay per jalur publikasi, dan sembilan skrip Python untuk lint, pemindaian slop, gerbang spesifisitas, dan pelacakan istilah. `review-naskah` sengaja satu berkas — tugasnya menilai, bukan mengubah.
+
+Tiga skill frontend bekerja berlapis: `frontend-taste` memutuskan **apakah** tampilannya diputuskan, `frontend-motion` mengatur **bagaimana** ia bergerak, `ui-registry` mencegah **menulis ulang** yang sudah ada. Ketiganya menolak hal yang sama: pekerjaan yang tidak punya alasan yang bisa dibaca orang lain.
 
 ## Pasang
 
@@ -124,6 +138,42 @@ Panggil dengan `@` diikuti ID skill:
 ```
 
 ID skill = **nama folder**, bukan `name` di frontmatter. Peka huruf besar-kecil. Atau sebutkan namanya dalam kalimat biasa — skill dengan `description` yang jelas akan dicocokkan otomatis.
+
+### Contoh frontend
+
+```
+@frontend-taste bikin landing page buat produk absensi kampus
+```
+
+```
+@frontend-taste periksa folder src/ — kenapa tampilannya kelihatan AI?
+```
+
+```
+@frontend-motion bikin kartu mata kuliah muncul dengan stagger, ada tilt 3D
+```
+
+```
+@ui-registry pasang GlassButton dari Liquid Glass buat tombol deploy
+```
+
+Ketiganya bisa dipanggil berurutan untuk satu pekerjaan: `frontend-taste` memutuskan arah dan memeriksa, `frontend-motion` menambahkan gerak, `ui-registry` memasang komponen yang sudah ada.
+
+## Memindai UI
+
+`frontend-taste` membawa pemindai yang menghitung pola template, bukan menebak.
+
+```bash
+python skills/frontend-taste/scripts/slop_scan.py ../proyek-ku/src
+python skills/frontend-taste/scripts/slop_scan.py src --json
+python skills/frontend-taste/scripts/slop_scan.py src --top 5
+python skills/frontend-taste/scripts/slop_scan.py src --fail-over 20
+python skills/frontend-taste/scripts/slop_scan.py --rules
+```
+
+Ambangnya: **< 15 bersih**, **15-35 ringan**, **35-60 sedang** (perlu diarahkan ulang), **> 60 berat** (bangun ulang). Skor bukan izin berhenti berpikir — arah, hierarki, dan ritme tetap tugas manusia.
+
+Yang dideteksi mesin: 25 dari 40 aturan. Sisanya 15 aturan sengaja hanya untuk manusia, dan pemindai mencetak daftarnya supaya jelas apa yang belum diperiksa.
 
 ## Kelola pemasangan
 
@@ -259,7 +309,11 @@ Skill tetap terdaftar dan tetap bisa dipanggil dengan `@id`, hanya tidak diiklan
 
 ## Eval
 
-`evals/` berisi pasangan manusia vs mesin untuk tiga topik — abstrak, metode, pembahasan. `evals/score.py` menjalankan pemindai slop pada keduanya dan memeriksa bahwa angka mesin memang lebih tinggi.
+`evals/` berisi pasangan manusia vs mesin. Dua penilai, satu kontrak: **skor mesin wajib jauh lebih tinggi**.
+
+### Teks — `evals/score.py`
+
+Tiga topik: abstrak, metode, pembahasan.
 
 ```
 PASANGAN            SLOP mns   mesin       Δ   UNVER    ERR  HASIL
@@ -270,7 +324,20 @@ PASANGAN            SLOP mns   mesin       Δ   UNVER    ERR  HASIL
   9/9 cek lolos (100%)
 ```
 
-Kalau suatu saat aturan dilonggarkan sampai mesin tidak lagi terpisah dari manusia, eval ini gagal dan itu terlihat.
+### UI — `evals/score_ui.py`
+
+Tiga topik: hero landing, form login, kartu dashboard. Setiap pasangan punya `mesin.html` yang sengaja melanggar katalog dan `manusia.html` yang memegang aturan.
+
+```
+PASANGAN           MESIN  MANUSIA  SELISIH  HASIL
+01-hero            100.0      0.0   +100.0  OK
+02-form            100.0      0.0   +100.0  OK
+03-dashboard       100.0      0.0   +100.0  OK
+
+  9/9 cek lolos (100%)
+```
+
+`score_ui.py` memeriksa tiga hal per pasangan: mesin lebih tinggi, selisih minimal 15 poin, dan versi manusia sendiri tetap di bawah ambang bersih. Kalau suatu saat aturan dilonggarkan sampai pemindai tidak lagi memisahkan keduanya, eval ini gagal dan itu terlihat di CI.
 
 ## Verifikasi setelah mengubah apa pun
 
@@ -280,16 +347,17 @@ python tools/version.py check           # semver semua skill sah?
 python tools/verify.py --all            # berkas utuh?
 python -m unittest discover -s tests -p "test_*.py"
 python evals/score.py
+python evals/score_ui.py
 ```
 
-`build_index.py --check` mengembalikan exit 2 kalau ada skill baru atau berkas berubah tanpa indeks diperbarui. Pemeriksaan indeks dan uji sudah dipasang sebagai pre-commit hook (`.githooks/pre-commit`) dan dijalankan di CI sebelum menerbitkan.
+`build_index.py --check` mengembalikan exit 2 kalau ada skill baru atau berkas berubah tanpa indeks diperbarui. Pemeriksaan indeks, uji, dan kedua eval sudah dipasang sebagai pre-commit hook (`.githooks/pre-commit`) dan dijalankan di CI sebelum menerbitkan.
 
 ## Struktur
 
 ```
 .
 ├── .github/workflows/
-│   └── pages.yml           ← uji, periksa index, terbitkan katalog
+│   └── pages.yml           ← uji, periksa index, eval, terbitkan katalog
 ├── skills/
 │   ├── index.json          ← katalog, digenerate
 │   ├── nulis-id/
@@ -297,8 +365,20 @@ python evals/score.py
 │   │   ├── references/     ← rujukan per bagian + EYD V
 │   │   ├── overlay/        ← jalur publikasi
 │   │   └── scripts/        ← lint, slop scan, gerbang klaim
-│   └── review-naskah/
-│       └── SKILL.md
+│   ├── review-naskah/
+│   │   └── SKILL.md
+│   ├── frontend-taste/
+│   │   ├── SKILL.md
+│   │   ├── references/     ← banned (FT001-FT040), arah, token, tipe,
+│   │   │                      layout, state, a11y, copy, gaya rumah, gerbang
+│   │   └── scripts/        ← slop_scan.py + rules_ui.py
+│   ├── frontend-motion/
+│   │   ├── SKILL.md
+│   │   └── references/     ← spring, resep, perspective, scroll, perf, rumah
+│   └── ui-registry/
+│       ├── SKILL.md
+│       └── references/     ← liquid-glass, obsidianui, shadcn,
+│                              glass-css, atribusi
 ├── tools/
 │   ├── build_index.py      ← regenerate index.json
 │   ├── new_skill.py        ← scaffolder skill baru
@@ -308,8 +388,12 @@ python evals/score.py
 │   ├── version.py          ← lihat & naikkan versi
 │   ├── update.py           ← deteksi & terapkan pembaruan
 │   └── verify.py           ← periksa keutuhan & perbaiki
-├── evals/                  ← pasangan manusia vs mesin + penilai
-├── tests/                  ← 100 uji regresi
+├── evals/
+│   ├── pairs/              ← manusia vs mesin (teks)
+│   ├── ui/                 ← manusia vs mesin (HTML)
+│   ├── score.py            ← penilai teks
+│   └── score_ui.py         ← penilai UI
+├── tests/                  ← 124 uji regresi
 ├── assets/                 ← banner README
 ├── docs/DESIGN.md          ← keputusan desain + alasan
 ├── LICENSE

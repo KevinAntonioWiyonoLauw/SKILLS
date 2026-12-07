@@ -19,4 +19,11 @@ command -v "$PY" >/dev/null 2>&1 || PY=python3
     exit 1
 }
 
+"$PY" evals/score_ui.py >/dev/null 2>&1 || {
+    echo "" >&2
+    echo "Eval UI gagal: pemindai tidak lagi memisahkan mesin dari manusia." >&2
+    echo "Jalankan: $PY evals/score_ui.py" >&2
+    exit 1
+}
+
 exit 0

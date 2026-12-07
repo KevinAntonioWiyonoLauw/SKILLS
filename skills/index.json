@@ -1,6 +1,38 @@
 {
   "skills": [
     {
+      "name": "frontend-motion",
+      "version": "0.1.0+279068439eb2",
+      "files": [
+        "SKILL.md",
+        "references/house-motion.md",
+        "references/perf.md",
+        "references/perspective.md",
+        "references/recipes.md",
+        "references/scroll.md",
+        "references/springs.md"
+      ]
+    },
+    {
+      "name": "frontend-taste",
+      "version": "0.1.0+97963f3712d4",
+      "files": [
+        "SKILL.md",
+        "references/a11y.md",
+        "references/banned.md",
+        "references/copy.md",
+        "references/direction.md",
+        "references/gate.md",
+        "references/house-style.md",
+        "references/layout.md",
+        "references/states.md",
+        "references/tokens.md",
+        "references/type.md",
+        "scripts/rules_ui.py",
+        "scripts/slop_scan.py"
+      ]
+    },
+    {
       "name": "nulis-id",
       "version": "1.0.0+cb7ea2b416c6",
       "files": [
@@ -35,6 +67,18 @@
       "version": "1.0.0+55a1d528a0c7",
       "files": [
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "ui-registry",
+      "version": "0.1.0+602f69e9e5ac",
+      "files": [
+        "SKILL.md",
+        "references/attribution.md",
+        "references/glass-css.md",
+        "references/liquid-glass.md",
+        "references/obsidianui.md",
+        "references/shadcn.md"
       ]
     }
   ]

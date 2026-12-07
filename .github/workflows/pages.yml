@@ -38,6 +38,9 @@ jobs:
       - name: Pastikan versi sah
         run: python tools/version.py check
 
+      - name: Eval UI (mesin vs manusia)
+        run: python evals/score_ui.py
+
       - uses: actions/configure-pages@v5
         with:
           # Aktifkan Pages otomatis bila belum pernah dinyalakan di repo ini,
