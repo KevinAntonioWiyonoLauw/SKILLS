@@ -41,7 +41,7 @@ menghasilkan kalimat kosong yang rapi.
 Semua perintah di bawah memakai path absolut. Jalankan dengan `bash`/`shell`.
 
 ```
-G:\Project\writing-skills\skills\nulis-id\scripts\
+G:\Project\SKILLS\writing-skills\skills\nulis-id\scripts\
 ```
 
 | Berkas | Fungsi |
@@ -59,7 +59,7 @@ G:\Project\writing-skills\skills\nulis-id\scripts\
 ### 1. Diagnosis — selalu mulai dari sini
 
 ```bash
-python "G:\Project\writing-skills\skills\nulis-id\scripts\manuscript_check.py" "BERKAS" --stage revise -v
+python "G:\Project\SKILLS\writing-skills\skills\nulis-id\scripts\manuscript_check.py" "BERKAS" --stage revise -v
 ```
 
 Keluaran memberi tiga angka: lint (error/warn/info), skor slop, dan jumlah

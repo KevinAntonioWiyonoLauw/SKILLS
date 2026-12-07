@@ -43,10 +43,10 @@ copy yang basi.
 
 ```cmd
 mklink /J "%USERPROFILE%\.config\opencode\skills\nulis-id" ^
-  "G:\Project\writing-skills\skills\nulis-id"
+  "G:\Project\SKILLS\writing-skills\skills\nulis-id"
 
 mklink /J "%USERPROFILE%\.config\opencode\skills\review-naskah" ^
-  "G:\Project\writing-skills\skills\review-naskah"
+  "G:\Project\SKILLS\writing-skills\skills\review-naskah"
 ```
 
 **Opsi B — project-local.** Hanya aktif saat bekerja di G:\Project. Tidak
@@ -55,7 +55,7 @@ bersaing dengan 300+ skill global.
 ```cmd
 mkdir "G:\Project\.opencode\skills"
 mklink /J "G:\Project\.opencode\skills\nulis-id" ^
-  "G:\Project\writing-skills\skills\nulis-id"
+  "G:\Project\SKILLS\writing-skills\skills\nulis-id"
 ```
 
 **Opsi C — global tanpa simbolik.** Copy folder
@@ -82,7 +82,7 @@ Skill hanya menyuntik instruksi. Untuk menjalankan skrip, agen perlu tool
 Semua skrip jalan sendiri dari terminal:
 
 ```bash
-S="G:\Project\writing-skills\skills\nulis-id\scripts"
+S="G:\Project\SKILLS\writing-skills\skills\nulis-id\scripts"
 
 # diagnosis menyeluruh
 python "$S\manuscript_check.py" naskah.docx --stage revise -v
